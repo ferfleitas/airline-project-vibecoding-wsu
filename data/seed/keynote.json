@@ -1,0 +1,100 @@
+{
+  "sourceFile": "AIRLINE PROJECT  KEYNOTE(1).pdf",
+  "check": "mutool text contains the 12:20 card phrases",
+  "decisionBeatId": "wed-1220",
+  "card": {
+    "beatId": "wed-1220",
+    "status": "Ground stop",
+    "location": "Airborne from DEN toward MCI",
+    "passengers": 158,
+    "connections": 42,
+    "wheelchairs": 3,
+    "dutyRemaining": "4:20",
+    "fuelFlexibilityMinutes": 55,
+    "nearbyAlternates": [
+      "STL",
+      "OMA",
+      "DSM",
+      "ICT",
+      "TUL"
+    ],
+    "strongerStations": [
+      "DEN",
+      "DAL",
+      "MDW",
+      "BWI"
+    ],
+    "airborneChoices": [
+      "hold",
+      "continue",
+      "divert"
+    ],
+    "impactWindow": "11:00\u201319:00",
+    "laterDisruption": "12\u201336 hours"
+  },
+  "beats": [
+    {
+      "id": "tue-0800",
+      "when": "Tuesday 08:00",
+      "status": "Normal",
+      "phase": "context",
+      "detail": "Partly cloudy, 74\u00b0F. 67 departures, 67 arrivals, about 15,000 passengers, 65 rotations touching MCI, 11 aircraft overnight. Storms are possible sometime 11:00\u201319:00 Wednesday. No operational change is recommended."
+    },
+    {
+      "id": "tue-1800",
+      "when": "Tuesday 18:00",
+      "status": "Normal",
+      "phase": "context",
+      "detail": "About 16 hours before expected weather. Forecast confidence rises from 50% to 70%. Severe storms are expected about 11:00\u201319:00 Wednesday. Airport closure is possible and not yet expected. The bank is still 67 departures and 67 arrivals."
+    },
+    {
+      "id": "wed-0700",
+      "when": "Wednesday 07:00",
+      "status": "Normal",
+      "phase": "context",
+      "detail": "About 4 hours before expected weather. Impact window 11:00\u201319:00. Probability of significant airport impact: 90%. Multiple storm waves, so a reopening window is uncertain. 67 Southwest departures, about 7,400 departing passengers, 14 flights before 9:00 AM, 53 after 9:00 AM."
+    },
+    {
+      "id": "wed-0900",
+      "when": "Wednesday 09:00",
+      "status": "Normal",
+      "phase": "context",
+      "detail": "About 2 hours out. Cells about 170 miles west. Departure completion 96%. ATC warns arrival rates could fall around 10:00. About 8,600 Southwest passengers connect through MCI between 11:00 and 19:00. Another 17,000 originate or terminate at MCI in that window."
+    },
+    {
+      "id": "wed-1000",
+      "when": "Wednesday 10:00",
+      "status": "Weather alert",
+      "phase": "context",
+      "detail": "Storms about 25 miles west. Average inbound delay 38 minutes and increasing. 53 Southwest departures still ahead, 21 planes on site, 8,215 departing passengers, 6 inbound flights inside the hour. Social media says the airport is closing. The airport has not closed."
+    },
+    {
+      "id": "wed-1115",
+      "when": "Wednesday 11:15",
+      "status": "Ground delay",
+      "phase": "context",
+      "detail": "FAA ground delay program for MCI. Average inbound delay 47 minutes. Potential increase 90\u2013120 minutes."
+    },
+    {
+      "id": "wed-1220",
+      "when": "Wednesday 12:20",
+      "status": "Ground stop",
+      "phase": "decision",
+      "detail": "The FAA converts the ground delay program into an MCI ground stop. No Southwest aircraft may depart toward MCI. Aircraft already airborne must hold, continue, or divert. A31 is airborne from DEN with 158 passengers, 42 connections, 3 wheelchairs, crew duty 4:20, and about 55 minutes of fuel flexibility."
+    },
+    {
+      "id": "wed-1230",
+      "when": "Wednesday 12:30",
+      "status": "Directive",
+      "phase": "directive",
+      "detail": "COO directive, not a second computed scenario. Safety first. The team has 30 minutes to say what is known, what is unknown, what is immediate, what can wait, and which choices stay human."
+    },
+    {
+      "id": "wed-1800",
+      "when": "Wednesday 18:00",
+      "status": "Locked",
+      "phase": "locked",
+      "detail": "Hub-down recovery is the next scenario, not this prototype. A slow-moving storm may add 12\u201324 hours. The worst credible case is 24\u201336 hours. The desk does not rebuild the network from this beat."
+    }
+  ]
+}

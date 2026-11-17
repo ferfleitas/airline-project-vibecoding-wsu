@@ -1,0 +1,173 @@
+{
+  "sourceFile": "Soutwest flights - tiers.xlsx",
+  "sheet": "Sheet1",
+  "rawRows": [
+    [
+      "Souhtwest Flights"
+    ],
+    [
+      "Central / Midwest",
+      "MDW",
+      "STL",
+      "MSP",
+      "MKE",
+      "IND",
+      "CMH",
+      "BNA"
+    ],
+    [
+      "Texas/Sout Central",
+      "DAL",
+      "HOU",
+      "AUS",
+      "SAT"
+    ],
+    [
+      "Mountain / Southwest",
+      "DEN",
+      "PHX",
+      "ABQ",
+      "SLC",
+      "LAS"
+    ],
+    [
+      "West Coast",
+      "LAX",
+      "SAN",
+      "SFO",
+      "OAK",
+      "SMF",
+      "SEA"
+    ],
+    [
+      "East/Northeast",
+      "LGA",
+      "BOS",
+      "BWI",
+      "DCA",
+      "ORF"
+    ],
+    [
+      "Southeast",
+      "ATL",
+      "MCO",
+      "TPA",
+      "FLL",
+      "MIA",
+      "JAX",
+      "SAV",
+      "MSY"
+    ],
+    [
+      "Mexico / Caribbean",
+      "CUN",
+      "SJD",
+      "PVR",
+      "MBJ",
+      "PUJ"
+    ],
+    [
+      "Tier 1 Flights"
+    ],
+    [
+      "High frequency network routes",
+      "DEN",
+      "MDM",
+      "DAL",
+      "HOU",
+      "BWI",
+      "STL",
+      "PhX",
+      "LAS"
+    ],
+    [
+      "5-7 flights daily"
+    ],
+    [
+      "Tier 2 Flights"
+    ],
+    [
+      "1-2 flights a day",
+      "LAX",
+      "BOX",
+      "LGA",
+      "SEA",
+      "MIA"
+    ],
+    [
+      "Tier 3 flights"
+    ],
+    [
+      "Limited Seasonal /International",
+      "CUN",
+      "SJD",
+      "PVR",
+      "MBJ",
+      "PUJ"
+    ],
+    [
+      "and leisure routes"
+    ]
+  ],
+  "tier1CellText": [
+    "DEN",
+    "MDM",
+    "DAL",
+    "HOU",
+    "BWI",
+    "STL",
+    "PhX",
+    "LAS"
+  ],
+  "tier1": [
+    {
+      "cellText": "DEN",
+      "station": "DEN",
+      "renamed": false
+    },
+    {
+      "cellText": "MDM",
+      "station": "MDW",
+      "renamed": true
+    },
+    {
+      "cellText": "DAL",
+      "station": "DAL",
+      "renamed": false
+    },
+    {
+      "cellText": "HOU",
+      "station": "HOU",
+      "renamed": false
+    },
+    {
+      "cellText": "BWI",
+      "station": "BWI",
+      "renamed": false
+    },
+    {
+      "cellText": "STL",
+      "station": "STL",
+      "renamed": false
+    },
+    {
+      "cellText": "PhX",
+      "station": "PHX",
+      "renamed": true
+    },
+    {
+      "cellText": "LAS",
+      "station": "LAS",
+      "renamed": false
+    }
+  ],
+  "tier2CellText": [],
+  "tier3CellText": [
+    "CUN",
+    "SJD",
+    "PVR",
+    "MBJ",
+    "PUJ"
+  ],
+  "renameRule": "Only MDM is read as MDW, and only PhX is read as PHX. Other cell spellings stay as written."
+}

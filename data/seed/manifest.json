@@ -1,0 +1,29 @@
+{
+  "seedVersion": "0.1.0",
+  "generatedBy": "scripts/import_seed.py",
+  "appReads": "JSON only. The app does not open the pdf, docx, or xlsx.",
+  "conflictRule": "A31 fields that disagree stay side by side in a31.json. They are not merged.",
+  "keynoteCheck": "mutool text contains the 12:20 card phrases",
+  "sources": [
+    {
+      "file": "AIRLINE PROJECT  KEYNOTE(1).pdf",
+      "sha256": "587ccfe3212b73a66b03e5f196877055c49aa4b8925d6cdb36062baba9b307b9",
+      "role": "keynote"
+    },
+    {
+      "file": "Southwest MCI Daily Operating Schedule.docx",
+      "sha256": "0221388e92b414187897d93111715991a6412e6501350726a16d35c043c1b1c1",
+      "role": "schedule"
+    },
+    {
+      "file": "Southwest_MCI_Disruption_Recovery_Dataset.xlsx",
+      "sha256": "32955623a7e66084eaba0abaffe648cf6f6de5a8793fa6271a64ff45a23f1f71",
+      "role": "workbook"
+    },
+    {
+      "file": "Soutwest flights - tiers.xlsx",
+      "sha256": "7b89f1f37bfc870e3c50dc5ccf61f712d68ee31b83b78e93ef5d1b2587df2b64",
+      "role": "tiers"
+    }
+  ]
+}

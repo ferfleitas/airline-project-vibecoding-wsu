@@ -1,0 +1,307 @@
+{
+  "regulatory_rules": {
+    "version": "1.0",
+    "purpose": "Minimal regulatory layer for the disruption agent system. Agents call the regulatory engine; the engine returns a decision state. Agents recommend only; humans decide.",
+    "provenance": "Derived from an external AI research report (cutoff 2026-11-14) citing eCFR, FAA, DOT, OSHA and Southwest sources. Treated as SECONDARY until the 'spot_check_first' items are confirmed against the primary source.",
+    "spot_check_first": [
+      "14 CFR 117.13 Table B: the report merges the 3-4 segment columns and shows ranges like '12-13' and '9-10'. Do NOT hardcode its table; load the values directly from eCFR 117.13.",
+      "14 CFR 121.639 (45 min final reserve), 121.467 (flight attendants), 259.4 (tarmac), Part 260 (refunds), 121.628 and AC 120-125 (MEL).",
+      "Southwest Customer Service Plan (report says dated Oct 16, 2026): confirm current text."
+    ],
+    "decision_states": {
+      "COMPLIANT": "All checks completed with authoritative inputs; no violation detected.",
+      "AT_RISK": "A limit or policy threshold is approaching.",
+      "NONCOMPLIANT": "A confirmed constraint would be violated if the proposal proceeds. Option is removed.",
+      "UNKNOWN": "Required data or approved policy is missing. NEVER treated as COMPLIANT.",
+      "HUMAN_REVIEW_REQUIRED": "Exception, authority decision or professional judgment needed."
+    },
+    "handling_by_orchestrator": {
+      "NONCOMPLIANT": "remove option, record reason",
+      "UNKNOWN": "keep out of ranking; open human_decides item listing the missing data",
+      "HUMAN_REVIEW_REQUIRED": "human_decides",
+      "AT_RISK": "keep, show countdown and margin",
+      "COMPLIANT": "eligible for ranking"
+    },
+    "rules": [
+      {
+        "id": "R01",
+        "area": "Pilot duty",
+        "source": "14 CFR 117.11, 117.13, 117.23, 117.25",
+        "type": "deterministic",
+        "owner_agent": "crew_scheduling_agent",
+        "checks": [
+          "Projected FDP vs Table B limit (start time, segments, acclimation)",
+          "Flight time vs Table A",
+          "Minimum rest: 10 consecutive hours with 8 uninterrupted hours of sleep opportunity",
+          "30 consecutive hours free in 168 hours",
+          "Cumulative limits (flight time 100 h/672 h and 1,000 h/365 d; FDP 60 h/168 h and 190 h/672 h)"
+        ],
+        "implementation_notes": [
+          "A weather ground delay does NOT reset the FDP clock: recompute projected release time.",
+          "FDP is not flight time; check both.",
+          "Load Table A/B from eCFR, not from this file."
+        ],
+        "confidence": "High (see spot_check_first for Table B)"
+      },
+      {
+        "id": "R02",
+        "area": "Pilot FDP extension",
+        "source": "14 CFR 117.19",
+        "type": "human",
+        "owner_agent": "crew_scheduling_agent",
+        "checks": [
+          "Extension for unforeseen operational circumstances requires agreement of the PIC and the carrier",
+          "Pre-takeoff: up to 2 h, more than 30 min only once before qualifying rest",
+          "Post-takeoff: only as necessary to land safely"
+        ],
+        "implementation_notes": [
+          "Agent never plans around an extension. It flags HUMAN_REVIEW_REQUIRED."
+        ],
+        "confidence": "High"
+      },
+      {
+        "id": "R03",
+        "area": "Reserve duty",
+        "source": "14 CFR 117.21",
+        "type": "deterministic",
+        "owner_agent": "crew_scheduling_agent",
+        "checks": [
+          "Airport/standby reserve time counts as FDP",
+          "Short-call reserve availability period max 14 h"
+        ],
+        "confidence": "High"
+      },
+      {
+        "id": "R04",
+        "area": "Flight attendant duty",
+        "source": "14 CFR 121.467",
+        "type": "deterministic",
+        "owner_agent": "crew_scheduling_agent",
+        "checks": [
+          "Normal scheduled duty max 14 h",
+          "Minimum rest 10 consecutive hours",
+          "24 consecutive hours off in any 7 consecutive calendar days",
+          "Longer duties (16/18/20 h) need qualifying additional cabin crew"
+        ],
+        "implementation_notes": [
+          "Track flight attendants separately from pilots. A flight needs BOTH crews legal."
+        ],
+        "confidence": "High (verify against eCFR)"
+      },
+      {
+        "id": "R05",
+        "area": "Dispatch fuel and alternates",
+        "source": "14 CFR 121.639, 121.619, 121.617, 121.625",
+        "type": "deterministic_with_validated_inputs",
+        "owner_agent": "dispatch_occ_subagent",
+        "checks": [
+          "Domestic: fuel to destination, then most distant required alternate, then 45 minutes at normal cruise consumption",
+          "Alternate weather uses the operations specifications, not visibility alone"
+        ],
+        "implementation_notes": [
+          "A stated 'about 55 minutes of flexibility' is NOT proof of legal holding time.",
+          "Without actual fuel quantity, predicted burn and alternate data, the latest safe diversion time must be returned as UNKNOWN."
+        ],
+        "confidence": "High for rule; scenario computation not possible without fuel data"
+      },
+      {
+        "id": "R06",
+        "area": "Operational control",
+        "source": "14 CFR 121.533, 91.3",
+        "type": "human",
+        "owner_agent": "dispatch_occ_subagent",
+        "checks": [
+          "PIC and dispatcher share responsibility for dispatch and delay",
+          "PIC controls the aircraft in flight and has final authority"
+        ],
+        "implementation_notes": [
+          "Hold, continue or divert is ALWAYS human_decides. The agent ranks feasible options and shows missing information."
+        ],
+        "confidence": "High"
+      },
+      {
+        "id": "R07",
+        "area": "FAA traffic management",
+        "source": "FAA Order JO 7210.3 (GDP, Ground Stop), ATCSCC",
+        "type": "external_status_input",
+        "owner_agent": "weather_atc_feed",
+        "checks": [
+          "GDP gives controlled departure times",
+          "Ground Stop holds affected departures until released",
+          "Airborne flights are handled by ATC instructions and PIC decisions"
+        ],
+        "implementation_notes": [
+          "A Ground Stop is a constraint that removes options; it is not an instruction for a specific airport.",
+          "Revision date of the FAA order pages was NOT VERIFIED."
+        ],
+        "confidence": "High"
+      },
+      {
+        "id": "R08",
+        "area": "Ramp lightning",
+        "source": "OSHA guidance; FAA-hosted industry training (example only)",
+        "type": "configurable_policy",
+        "owner_agent": "safety_agent",
+        "parameters": {
+          "lightning_warning_distance_mi": {
+            "value": 5,
+            "status": "illustrative_example_not_MCI_policy"
+          },
+          "lightning_shutdown_distance_mi": {
+            "value": 3,
+            "status": "illustrative_example_not_MCI_policy"
+          },
+          "lightning_clearance_wait_minutes": {
+            "value": 30,
+            "status": "OSHA shelter guidance after last thunder; not an airport reopening rule"
+          }
+        },
+        "implementation_notes": [
+          "No federal rule fixes a ramp closure distance. MCI's real thresholds are NOT VERIFIED.",
+          "Ramp closure authority belongs to the airport/airline; the agent only reads the status."
+        ],
+        "confidence": "High for the finding; MCI policy NOT VERIFIED"
+      },
+      {
+        "id": "R09",
+        "area": "Airport capability",
+        "source": "14 CFR Part 139 (139.325, 139.315-139.319)",
+        "type": "external_status_input",
+        "owner_agent": "safety_agent",
+        "checks": [
+          "Part 139 duties belong to the airport operator, not to Southwest",
+          "runway_available = true does not prove every operation is possible (rescue/emergency capability)"
+        ],
+        "implementation_notes": [
+          "MCI Airport Emergency Plan, ARFF index and tornado procedures NOT VERIFIED: take them as official airport status inputs."
+        ],
+        "confidence": "High for rule"
+      },
+      {
+        "id": "R10",
+        "area": "Tarmac delay",
+        "source": "14 CFR 259.4",
+        "type": "deterministic",
+        "owner_agent": "customer_service_agent",
+        "checks": [
+          "Status notification when delay exceeds 30 minutes",
+          "Food and water no later than 2 hours",
+          "Opportunity to deplane before 3 hours domestic / 4 hours international",
+          "Safety, security and ATC exceptions exist"
+        ],
+        "implementation_notes": [
+          "Timers alert humans; the PIC decides on safety exceptions."
+        ],
+        "confidence": "High (verify against eCFR)"
+      },
+      {
+        "id": "R11",
+        "area": "Refunds",
+        "source": "14 CFR Part 260 (260.2, 260.6)",
+        "type": "deterministic_with_human_exceptions",
+        "owner_agent": "customer_service_agent",
+        "checks": [
+          "Cancellation or significant change (3 h domestic, 6 h international) with no accepted alternative -> refund",
+          "Refund within 7 business days (credit card) or 20 calendar days (other)"
+        ],
+        "implementation_notes": [
+          "Do NOT model mandatory cash compensation: the proposed DOT rule was withdrawn."
+        ],
+        "confidence": "High"
+      },
+      {
+        "id": "R12",
+        "area": "Southwest customer commitments",
+        "source": "Southwest Customer Service Plan (per report, Oct 16, 2026); DOT dashboard",
+        "type": "configurable_policy",
+        "owner_agent": "customer_service_agent",
+        "checks": [
+          "Reasonable efforts to notify within 30 minutes of awareness of a delay of 30 minutes or more, cancellation or diversion",
+          "Meals, hotels and ground transport commitments differ for controllable vs weather disruptions"
+        ],
+        "implementation_notes": [
+          "Weather disruptions: care is carrier policy, no universal federal hotel obligation. Keep eligibility as editable policy parameters.",
+          "The CSP is not itself a contract; the Contract of Carriage governs conflicts."
+        ],
+        "confidence": "High for general; carrier details Medium"
+      },
+      {
+        "id": "R13",
+        "area": "Passengers with disabilities",
+        "source": "49 USC 41705; 14 CFR Part 382",
+        "type": "human_assisted",
+        "owner_agent": "customer_service_agent",
+        "checks": [
+          "Trigger an accessibility-handling workflow for each assisted passenger",
+          "Check assistance, accessible transport and suitable connections at the alternate airport"
+        ],
+        "implementation_notes": [
+          "Never deprioritize assisted passengers for network optimization.",
+          "Which Part 382 provisions are enforced changed in 2025-2026: do not automate numeric thresholds without review."
+        ],
+        "confidence": "High for principle; Medium for thresholds"
+      },
+      {
+        "id": "R14",
+        "area": "Unaccompanied minors",
+        "source": "DOT guidance; Southwest UM program",
+        "type": "human",
+        "owner_agent": "customer_service_agent",
+        "checks": [
+          "Dedicated safeguarding workflow with human escalation"
+        ],
+        "implementation_notes": [
+          "Airlines set their own UM procedures. Southwest's exact diversion/overnight rules NOT VERIFIED."
+        ],
+        "confidence": "Medium"
+      },
+      {
+        "id": "R15",
+        "area": "MEL deferrals",
+        "source": "14 CFR 121.628; FAA AC 120-125",
+        "type": "deterministic",
+        "owner_agent": "maintenance_agent",
+        "checks": [
+          "Category B: 3 consecutive calendar days; C: 10; D: 120 (discovery day excluded); A: item-specific",
+          "Expiry at end of the authorized interval: repair before further operation unless an authorized extension exists"
+        ],
+        "implementation_notes": [
+          "Use the actual deferral record and approved MEL. Extensions are never automatic."
+        ],
+        "confidence": "High"
+      },
+      {
+        "id": "R16",
+        "area": "Lightning and hail",
+        "source": "FAA AC 120-16E; 14 CFR 121.367",
+        "type": "flag_only",
+        "owner_agent": "maintenance_agent",
+        "checks": [
+          "Credible lightning strike or hail report creates a maintenance-assessment flag and blocks the aircraft until Maintenance Control clears it"
+        ],
+        "implementation_notes": [
+          "The agent never declares a 737 airworthy. Boeing-specific inspection checklists and hail limits NOT VERIFIED: use approved maintenance data."
+        ],
+        "confidence": "High for principle"
+      }
+    ],
+    "not_verified_keep_as_inputs": [
+      "MCI lightning ramp distances and reopening protocol",
+      "MCI Airport Emergency Plan, ARFF index, tornado sheltering procedures",
+      "Southwest internal crew rules and union agreements",
+      "Southwest unaccompanied-minor disruption procedures",
+      "Boeing 737 lightning checklist and hail limits; Southwest approved MEL",
+      "Exact latest safe diversion time for any flight without fuel data"
+    ],
+    "policy_not_federal_law": [
+      "Ramp closure/reopening",
+      "P1-P4 priority",
+      "Aircraft repositioning",
+      "Hotel vouchers for weather delays",
+      "Unaccompanied-minor care",
+      "Rebooking priority",
+      "Maintenance inspection methods",
+      "Airport reopening and sheltering"
+    ]
+  }
+}

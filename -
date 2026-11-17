@@ -1,0 +1,587 @@
+Claude Code Loop
+
+The Claude Code loop is an automated execution 
+mechanism where the AI agent alternates 
+between gathering context, invoking tools, and 
+verifying results until a task is successfully 
+completed or a condition is met.
+
+Claude Code Loops
+
+1.Receive prompt. Claude receives your prompt, along with the system prompt, tool definitions, and 
+
+conversation history. The SDK yields a SystemMessage with subtype "init" containing session metadata. 
+
+2. 
+
+Evaluate and respond. Claude evaluates the current state and determines how to proceed. It may 
+respond with text, request one or more tool calls, or both. The SDK yields one or more 
+AssistantMessage objects, one for each content block, such as a text block or a tool call request. 
+
+4.Execute tools. The SDK runs each requested tool and collects the results. Each set of tool results feeds 
+
+back to Claude for the next decision. You can use hooks to intercept, modify, or block tool calls before 
+they run. 
+
+6.Repeat. Steps 2 and 3 repeat as a cycle. Each full cycle is one turn. Claude continues calling tools and 
+
+processing results until it produces a response with no tool calls. 
+
+8.Return result. The SDK yields a final AssistantMessage with the text response (no tool calls), followed 
+
+by a ResultMessage with the final text, token usage, cost, and session ID.
+
+AIRLINE DISRUPTION
+
+MCI -Kansas City International Airport
+
+As of October 2026, Kansas City International Airport (MCI) currently lists  
+these seven passenger airlines: 
+•Alaska Airlines 
+•Allegiant Air 
+•American Airlines 
+•Delta Air Lines 
+•Frontier Airlines 
+•Southwest Airlines 
+•United Airlines FlyKC 
+
+In August 2026, it had 168 scheduled aircraft departures on a peak day, served 55 nonstop 
+markets, and averaged about 42,040 arriving and departing seats per day. 
+
+MCI - Kansas City International Airport
+
+DAY 1 — 08:00 TUESDAY 
+
+OPERATIONAL STATUS: NORMAL 
+Kansas City International Airport 
+
+Weather: Partly cloudy, 74°F 
+Airport: Normal operations 
+Runways: All available 
+Apex gates: 113 of 118 operational 
+ 
+Southwest MCI Operations 
+
+67 scheduled departures 
+67 expected arrivals 
+Approximately 15,000 arriving/departing passengers 
+65 aircraft rotations touching MCI 
+11 aircraft scheduled to overnight at MCI 
+Operations normal 
+No crew constraints 
+Normal baggage and ramp operations 
+
+WEATHER OUTLOOK 
+
+The National Weather Service is monitoring the potential for severe thunderstorms 
+tomorrow afternoon and evening. 
+
+Current models suggest thunderstorms could affect Central sometime between 11:00 
+and 19:00 tomorrow. 
+
+Confidence in exact timing remains low. 
+
+Potential hazards include: 
+
+Heavy rain 
+Frequent lightning 
+Wind gusts exceeding 50 mph 
+Localized flooding 
+Possible hail 
+Possible tornado development 
+
+No operational changes have been recommended. 
+
+COO MESSAGE 
+
+"We have a normal operation today. Tomorrow may not be normal. 
+ I don't want us reacting to tomorrow's problem tomorrow." 
+
+DAY 1 — 18:00 TUESDAY 
+
+OPERATIONAL STATUS: NORMAL 
+Kansas City International Airport 
+
+16 HOURS BEFORE EXPECTED WEATHER 
+
+Airport: Normal 
+Southwest operation: Normal 
+Weather: Clear, humid, 78°F 
+Forecast high: 91°F 
+
+WEATHER 
+
+Southwest MCI Operations Forecast confidence rises from 50% to 70%. 
+
+Severe thunderstorms now expected to affect MCI between approximately 
+11:00 AM and 7:00 PM Wednesday. 
+
+Potential: 
+
+•
+60–70 mph winds 
+
+•
+frequent lightning 
+
+•
+hail 
+
+•
+heavy rain 
+
+•
+repeated storm cells 
+
+Airport closure is possible but not yet expected. 
+
+Southwest MCI Operations 
+
+67 scheduled departures 
+67 expected arrivals 
+Approximately 15,000 arriving/departing passengers 
+65 aircraft rotations touching MCI 
+11 aircraft scheduled to overnight at MCI 
+Operations normal 
+No crew constraints 
+Normal baggage and ramp operations 
+
+COO Questions- network propagation? 
+
+Do you: 
+
+•
+Operate Wednesday morning normally? 
+
+•
+Cancel selected flights proactively? 
+
+•
+Move aircraft out of MCI tonight? 
+
+•
+Bring extra reserve crews into Kansas City? 
+
+•
+Reserve hotel rooms now at increased cost? 
+
+•
+Begin passenger notifications? 
+
+•
+Protect international flights differently? 
+
+•
+Position aircraft in DEN, DAL, MDW or BWI instead of MCI? 
+
+Add airport dependencies outside Southwest's control 
+
+This becomes especially important at MCI. 
+
+Students should begin discovering that Southwest doesn't control: 
+
+FAA/ATC 
+
+MCI airport operations 
+
+TSA 
+
+airport ramp restrictions 
+
+fuel providers 
+
+baggage systems 
+
+airport buses/ground transportation 
+
+hotel inventory 
+
+deicing isn't relevant here, but lightning restrictions absolutely are 
+
+airport emergency management 
+
+runway inspection 
+
+airport fire/rescue capability 
+
+This creates a great systems-thinking moment. 
+
+The COO may have aircraft. 
+
+The pilots may legally be able to fly. 
+
+Passengers may be boarded. 
+
+But if the airport closes the ramp because lightning is within the required proximity, nothing moves.
+
+DAY 2 — 07:00 WED. 
+
+OPERATIONAL STATUS: NORMAL 
+Kansas City International Airport 
+
+4 HOURS BEFORE EXPECTED WEATHER 
+
+The storm system is developing faster than predicted. 
+
+Expected impact window: 
+
+11:00–19:00 
+
+Probability of significant airport impact: 90% 
+
+Meteorologists now believe multiple waves of thunderstorms are possible 
+rather than one continuous line. 
+
+That creates uncertainty around potential reopening windows. 
+
+Airport operations reports all infrastructure functioning normally. 
+
+ATC has begun discussing potential traffic-management initiatives later 
+today. FAA procedures can include reroutes, Ground Delay Programs and 
+Ground Stops as capacity deteriorates. Federal Aviation Administration 
+
+New Information 
+
+67 SOUTHWEST departures 
+~7,400 departing passengers 
+14 flights scheduled before 9:00 AM 
+53 flights scheduled after 9:00 AM 
+
+COO Questions 
+
+What is the difference between an aircraft already airborne  
+and one that hasn't departed? 
+
+Should some flights be held at their origin? 
+
+Could passengers be better off delayed somewhere else  
+rather than stranded at Central? 
+
+What happens to crews? 
+
+Baggage? 
+
+Aircraft positioning? 
+
+Connections? 
+
+What information would you need before making that decision? 
+
+DAY 2 — 9:00 WED. 
+
+OPERATIONAL STATUS: NORMAL 
+Kansas City International Airport 
+
+2 HOURS BEFORE EXPECTED WEATHER 
+
+Weather cells are now appearing approximately 170 miles west of Central. 
+
+Forecast arrival: 
+
+11:00–19:00 
+
+Airport operations remain normal. 
+
+SOUTHWEST departure completion: 96% 
+
+ATC warns that arrival rates could begin decreasing around 10:00. 
+
+ 
+Customer Situation 
+
+Approximately 8,600 SOUTHWEST passengers are scheduled to 
+connect through MCI between 11:00 and 19:00. 
+
+Another 17,000 passengers are scheduled to originate or terminate at 
+MCI during that period. 
+
+COO Questions 
+
+Who needs to communicate with these customers? 
+
+When? 
+
+What should we tell them when we don't know exactly what will happen? 
+
+Should someone scheduled to depart at 17:00 still come to the airport? 
+
+Could we proactively reroute connecting passengers around Central? 
+
+Who determines which passengers get rerouted? 
+
+Should loyalty status matter? 
+
+International connections? 
+
+Families? 
+
+Medical needs? 
+
+Unaccompanied minors? 
+
+What happens if we move too early and the storm misses the airport? 
+
+DAY 2 — 10:00 WED. 
+
+OPERATIONAL STATUS: WEATHER ALERT 
+Kansas City International Airport 
+
+WEATHER IMPACT BEGINNING
+
+Thunderstorms approximately 25 miles west. 
+
+Lightning observed near the airport. 
+
+Wind increasing. 
+
+Heavy rain expected within 30–45 minutes. 
+
+ATC has implemented significant arrival restrictions. 
+
+Average inbound delay now 38 minutes and increasing. 
+
+Current Airport Position 
+53 SOUTHWEST departures 
+21 Planes on site 
+8,215 departing passengers 
+
+6 incoming flights arriving within the hour 
+
+ 
+ 
+Customer Communications 
+
+Social media reports are spreading that "Central Airport is closing." 
+
+The airport has NOT closed. 
+
+COO Questions 
+
+Who establishes the single source of truth? 
+
+What should customers hear? 
+
+What should employees hear? 
+
+Should employees and customers receive exactly the same information? 
+
+Who corrects inaccurate information? 
+
+Should communications wait until decisions are certain? 
+
+What happens when operational reality changes faster than  
+humans can communicate it? 
+
+DAY 2 — 11:15 WED. 
+
+OPERATIONAL STATUS: DELAYED 
+Kansas City International Airport 
+
+FAA issues a Ground Delay Program 
+for MCI. 
+
+Average inbound delay: 
+
+47 minutes 
+
+Potential increase: 
+
+90–120 minutes 
+
+COO Questions 
+
+Which inbound aircraft should we allow to continue toward 
+MCI? 
+
+Which should be held at origin? 
+
+Which should be rerouted? 
+
+Which inbound flights contain aircraft that are especially 
+valuable elsewhere? 
+
+DAY 2 — 12:20 WED. 
+
+OPERATIONAL STATUS: GROUNDED 
+Kansas City International Airport 
+
+FAA converts the GDP to a: 
+MCI GROUND STOP 
+
+No Southwest aircraft may depart toward MCI. 
+
+Aircraft already airborne must either: 
+• hold, 
+• continue, 
+• divert. 
+
+ISSUE: 
+
+A31 is currently airborne from DEN with 158 
+passengers, 42 connecting passengers, 3 
+wheelchair passengers, and a crew with 4:20 
+remaining duty time. Fuel provides approximately 
+55 minutes of hold/diversion flexibility. 
+
+MCI isn't surrounded by enormous Southwest stations. 
+
+That makes diversion choices interesting. 
+
+Potential diversion/recovery airports might include: 
+
+STL — St. Louis 
+
+OMA — Omaha 
+
+DSM — Des Moines 
+
+ICT — Wichita 
+
+TUL — Tulsa 
+
+but not all have equivalent: 
+• Southwest staffing 
+• gates 
+• maintenance 
+• passenger handling 
+• hotel capacity 
+• onward connectivity.
+
+Meanwhile major Southwest stations such as: 
+
+DEN 
+
+DAL 
+
+MDW 
+
+BWI 
+
+may be farther away but much better places to 
+keep aircraft. 
+
+Divert to the airport that is closest or to one best protects Southwest's network? 
+
+DAY 2 — 18:00 WED. 
+
+OPERATIONAL STATUS: GROUNDED 
+Kansas City International Airport 
+
+CATASTROPHIC SCENARIO ACTIVATED 
+
+NEW INFORMAITON 
+
+A slow-moving storm complex is developing southwest of the airport. 
+
+Meteorologists cannot confidently predict when sustained normal 
+operations will resume. 
+
+Possible disruption: 
+
+12–24 additional hours. 
+
+Worst credible scenario: 
+
+24–36 hours. 
+
+Situation 
+
+Thousands of customers may require overnight accommodation. 
+
+Thousands more scheduled to travel tomorrow may be affected. 
+
+Crews and aircraft are increasingly displaced throughout the network. 
+
+Hotel inventory near the airport is nearly exhausted. 
+
+Ground transportation is constrained. 
+
+Airport concessions cannot support the terminal  
+population indefinitely. 
+
+Employee shifts are ending while replacement employees  
+may have difficulty reaching the airport. 
+
+Final COO Question 
+Stop thinking about delayed flights. 
+Assume we may not have a functioning hub tomorrow morning. 
+How do we operate an airline without our hub? 
+Your system now needs to think across: 
+People 
+Safety 
+Aircraft 
+Crews 
+Passengers 
+Baggage 
+Airport resources 
+Maintenance 
+Fuel 
+Catering 
+Hotels 
+Ground transportation 
+Communications 
+Other airports 
+Network scheduling 
+Revenue 
+Tomorrow's operation 
+Recovery 
+
+And one final dimension: Time. 
+Every hour you wait changes the options available to you.
+
+DAY 2 — 12:30 WED. 
+
+OPERATIONAL STATUS: DISRUPTION 
+Kansas City International Airport 
+
+COO DIRECTIVE 
+Safety first. 
+
+We no longer have a weather 
+problem. 
+
+We have an airline system problem. 
+Every decision we make from this 
+point affects something else. 
+
+Your Team Has 30 Minutes 
+Tell me: 
+What do we know? 
+What don't we know? 
+What needs immediate action? 
+What can wait? 
+Who needs information? 
+What resources are becoming constrained? 
+What decisions should humans make? 
+What decisions could AI recommend? 
+What decisions could AI safely make automatically? 
+
+And most importantly: 
+What problem should we solve first 
+and what new problems might that 
+decision create? 
+
+ 
+You are to design an  
+Agentic AI  
+Operations System  
+that could have helped  
+the COO and operational 
+teams manage this event.
+
+Begin with the decisions you just had to make. 
+Ask: 
+What information did we repeatedly need? 
+Who possessed it? 
+Who needed it? 
+What changed continuously? 
+What decisions depended upon multiple operating areas? 
+Where did humans become information bottlenecks? 
+Where could AI continuously monitor conditions? 
+Where could AI predict downstream consequences? 
+Where could AI recommend alternatives? 
+Where could AI coordinate or reallocate resources? 
+What actions are low-risk and reversible enough for AI to execute? 
+Which decisions have financial, safety, regulatory, workforce or customer 
+consequences significant enough that a human must remain accountable?
+

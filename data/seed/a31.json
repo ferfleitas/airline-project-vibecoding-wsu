@@ -1,0 +1,247 @@
+{
+  "flightId": "A31",
+  "calendarLabels": {
+    "keynote": "DAY 2 \u2014 12:20 WED",
+    "schedule": "Tuesday, October 6, 2026",
+    "workbook": "October 6, 2026. Times are Central unless an airport-specific local time is explicitly stated."
+  },
+  "keynoteCard": {
+    "beatId": "wed-1220",
+    "status": "Ground stop",
+    "location": "Airborne from DEN toward MCI",
+    "passengers": 158,
+    "connections": 42,
+    "wheelchairs": 3,
+    "dutyRemaining": "4:20",
+    "fuelFlexibilityMinutes": 55,
+    "nearbyAlternates": [
+      "STL",
+      "OMA",
+      "DSM",
+      "ICT",
+      "TUL"
+    ],
+    "strongerStations": [
+      "DEN",
+      "DAL",
+      "MDW",
+      "BWI"
+    ],
+    "airborneChoices": [
+      "hold",
+      "continue",
+      "divert"
+    ],
+    "impactWindow": "11:00\u201319:00",
+    "laterDisruption": "12\u201336 hours"
+  },
+  "scheduleRow": {
+    "number": 31,
+    "departRaw": "12:35",
+    "departDisplay": "12:35 PM",
+    "destinationRaw": "Denver DEN",
+    "destinationCode": "DEN",
+    "aircraftRaw": "737-800 A31",
+    "aircraftType": "737-800",
+    "aircraftId": "A31",
+    "passengers": 158,
+    "crew": "C31",
+    "nextRaw": "Salt Lake City SLC",
+    "nextCode": "SLC",
+    "priority": "P1"
+  },
+  "aircraftRow": {
+    "id": "A31",
+    "type": "737 MAX 8",
+    "location": "MCI",
+    "fuelPercent": 62,
+    "maintenanceDeadline": "10/09 11:15",
+    "maintenanceStatus": "Routine",
+    "nextLegs": [
+      "DEN",
+      "SLC",
+      "MDW",
+      "LAS"
+    ],
+    "recoveryPriority": "P1"
+  },
+  "crewRow": {
+    "id": "C31",
+    "pilots": "P31A / P31B",
+    "flightAttendants": "FA31A-D",
+    "base": "MCI",
+    "location": "MCI",
+    "pilotDutyHours": 6,
+    "faDutyHours": 3.3,
+    "minimumRestHours": 7,
+    "hotelIfCancelled": "No",
+    "legality": "HIGH",
+    "deadhead": "No"
+  },
+  "passengerRow": {
+    "flightId": "F31",
+    "departure": "13:15",
+    "destination": "DEN",
+    "aircraft": "A31",
+    "crew": "C31",
+    "booked": 123,
+    "connecting": 23,
+    "unaccompaniedMinors": 0,
+    "wheelchair": 2,
+    "international": 2,
+    "hotelRoomsEst": 4,
+    "seatsOnLaterFlights": 49,
+    "paxNotCovered": 74,
+    "priority": "P2"
+  },
+  "laterDen": {
+    "destination": "DEN",
+    "scheduledMciFlights": 9,
+    "laterFlightsRemaining": 8,
+    "openSeats": 152,
+    "nextLaterDeparture": "15:45",
+    "connectionAlternative": "DAL connection",
+    "recovery": "Good"
+  },
+  "conflicts": [
+    {
+      "id": "location",
+      "topic": "Location",
+      "readings": [
+        {
+          "source": "Keynote, Wed 12:20",
+          "value": "Airborne from DEN toward MCI."
+        },
+        {
+          "source": "Workbook, aircraft A31",
+          "value": "Current location MCI."
+        },
+        {
+          "source": "Schedule, row 31",
+          "value": "Departs MCI for DEN at 12:35 PM."
+        }
+      ]
+    },
+    {
+      "id": "load",
+      "topic": "Load",
+      "readings": [
+        {
+          "source": "Keynote, Wed 12:20",
+          "value": "158 passengers."
+        },
+        {
+          "source": "Schedule, row 31",
+          "value": "158 passengers."
+        },
+        {
+          "source": "Workbook, passenger F31",
+          "value": "123 booked."
+        }
+      ]
+    },
+    {
+      "id": "connections",
+      "topic": "Connections",
+      "readings": [
+        {
+          "source": "Keynote, Wed 12:20",
+          "value": "42 connecting passengers."
+        },
+        {
+          "source": "Workbook, passenger F31",
+          "value": "23 connecting passengers."
+        }
+      ]
+    },
+    {
+      "id": "wheelchairs",
+      "topic": "Wheelchairs",
+      "readings": [
+        {
+          "source": "Keynote, Wed 12:20",
+          "value": "3 wheelchair passengers."
+        },
+        {
+          "source": "Workbook, passenger F31",
+          "value": "2 wheelchair / service."
+        }
+      ]
+    },
+    {
+      "id": "duty",
+      "topic": "Duty",
+      "readings": [
+        {
+          "source": "Keynote, Wed 12:20",
+          "value": "4:20 remaining."
+        },
+        {
+          "source": "Workbook, crew C31",
+          "value": "Pilot 6.0 h remaining. Flight attendant 3.3 h remaining. Legality HIGH. Minimum rest 7.0 h. Base MCI."
+        }
+      ]
+    },
+    {
+      "id": "aircraft",
+      "topic": "Aircraft type",
+      "readings": [
+        {
+          "source": "Schedule, row 31",
+          "value": "737-800."
+        },
+        {
+          "source": "Workbook, aircraft A31",
+          "value": "737 MAX 8."
+        }
+      ]
+    },
+    {
+      "id": "fuel",
+      "topic": "Fuel",
+      "readings": [
+        {
+          "source": "Keynote, Wed 12:20",
+          "value": "About 55 minutes of hold/diversion flexibility."
+        },
+        {
+          "source": "Workbook, aircraft A31",
+          "value": "62%."
+        }
+      ],
+      "note": "These are not the same unit."
+    },
+    {
+      "id": "priority",
+      "topic": "Priority",
+      "readings": [
+        {
+          "source": "Schedule, row 31",
+          "value": "P1. Protect if feasible. P1 does not mean never cancel."
+        },
+        {
+          "source": "Workbook, aircraft A31",
+          "value": "Recovery priority P1."
+        },
+        {
+          "source": "Workbook, passenger F31",
+          "value": "Operational priority P2."
+        }
+      ]
+    },
+    {
+      "id": "departure-clock",
+      "topic": "Departure clock",
+      "readings": [
+        {
+          "source": "Schedule, row 31",
+          "value": "12:35 PM."
+        },
+        {
+          "source": "Workbook, passenger F31",
+          "value": "13:15."
+        }
+      ]
+    }
+  ]
+}
