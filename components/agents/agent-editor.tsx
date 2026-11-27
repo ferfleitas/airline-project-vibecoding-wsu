@@ -68,17 +68,20 @@ export function AgentEditor({
   execution,
   approvals,
   graph,
+  fixedId,
 }: {
   agents: AgentEditorModel[];
   catalog: AgentCatalogEntry[];
   execution: ExecutionState;
   approvals: number;
   graph: Graph;
+  /** When set, the editor is embedded in a detail page for this one seat: no nav, no graph, no shell. */
+  fixedId?: string;
 }) {
   const router = useRouter();
   const linkedAgent = useSearchParams().get("agent");
   const editorRef = useRef<HTMLDivElement>(null);
-  const [selectedId, setSelectedId] = useState<string>(agents[0]?.id ?? catalog[0]?.id ?? "weather-atc");
+  const [selectedId, setSelectedId] = useState<string>(fixedId ?? agents[0]?.id ?? catalog[0]?.id ?? "weather-atc");
   const [drafts, setDrafts] = useState<Record<string, Draft>>(() => Object.fromEntries(agents.map((agent) => [agent.id, draftFrom(agent)])));
   const [baselines, setBaselines] = useState<Record<string, Draft>>(() => Object.fromEntries(agents.map((agent) => [agent.id, draftFrom(agent)])));
   const [error, setError] = useState("");
@@ -179,11 +182,7 @@ export function AgentEditor({
     }
   }
 
-  return (
-    <ConsoleShell
-      active="agents"
-      approvals={approvals}
-      inspector={
+  const panel = (
         <div className="flex flex-col gap-3 text-[13px]">
           <RunStatus decision={decision} />
           <p className="text-[12px] text-muted">
@@ -199,9 +198,11 @@ export function AgentEditor({
           {seat ? <p className="text-[12px] text-muted">Human counterpart: {seat.humanCounterpart}</p> : null}
           {!seat && entry?.humanOwner ? <p className="text-[12px] text-muted">Human owner: {entry.humanOwner}</p> : null}
         </div>
-      }
-    >
+  );
+
+  const body = (
       <div className="mx-auto flex w-full max-w-[1720px] flex-col gap-5 px-4 py-5 lg:px-6">
+        {fixedId ? null : (
         <header>
           <h1 className="text-[26px] font-semibold tracking-tight text-ink sm:text-[32px]">Agents</h1>
           <p className="mt-1 max-w-3xl text-[13px] text-muted">
@@ -209,12 +210,15 @@ export function AgentEditor({
             <Link href="/help#agents" className="font-semibold text-primary hover:underline">What a saved profile changes</Link>
           </p>
         </header>
-        <AgentGraph graph={graph} focusId={linkedAgent} onOpenAgent={openAgent} />
-        <div ref={editorRef} className="grid scroll-mt-16 items-start gap-4 lg:grid-cols-[240px_1fr]">
+        )}
+        {fixedId ? null : <AgentGraph graph={graph} focusId={linkedAgent} onOpenAgent={openAgent} />}
+        <div ref={editorRef} className={`grid scroll-mt-16 items-start gap-4 ${fixedId ? "" : "lg:grid-cols-[240px_1fr]"}`}>
+          {fixedId ? null : (
           <nav className="flex max-h-[70vh] flex-col gap-1 overflow-y-auto rounded-[20px] bg-canvas p-2 shadow-sm lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)]">
             <AgentNav label="On this snapshot" entries={running} selectedId={selectedId} drafts={drafts} onSelect={(id) => { setSelectedId(id); setError(""); setNotice(""); }} />
             <AgentNav label="Not in this run" entries={specified} selectedId={selectedId} drafts={drafts} onSelect={(id) => { setSelectedId(id); setError(""); setNotice(""); }} />
           </nav>
+          )}
           <section className="flex flex-col gap-4 rounded-[20px] bg-canvas p-4 shadow-sm">
             {entry ? <AgentRecord entry={entry} /> : null}
             {seat && draft ? (
@@ -309,6 +313,12 @@ export function AgentEditor({
           </section>
         </div>
       </div>
+  );
+
+  if (fixedId) return body;
+  return (
+    <ConsoleShell active="agents" approvals={approvals} inspector={panel}>
+      {body}
     </ConsoleShell>
   );
 }

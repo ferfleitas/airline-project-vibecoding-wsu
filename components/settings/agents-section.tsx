@@ -270,7 +270,7 @@ function SeatRow({ seat, linked, onSaved }: { seat: AgentEditorModel; linked: bo
             <Button type="button" variant="outline" className="h-8 px-3 text-[12px]" disabled={pending || !seat.customized} onClick={() => void send("DELETE")}>
               Reset to the file
             </Button>
-            <Link href="/agents" className="text-[12px] font-semibold text-primary">Edit the full JSON</Link>
+            <Link href={`/agents/${seat.id}`} className="text-[12px] font-semibold text-primary">Edit the full JSON</Link>
           </div>
         </form>
       ) : null}

@@ -319,3 +319,24 @@ export function deleteCustomAgent(id: string): void {
   const result = runtimeDb().prepare("DELETE FROM custom_agent WHERE id = ?").run(id);
   if (Number(result.changes) === 0) throw new Error("That agent is not on this desk");
 }
+
+/** Generic runtime key-value access for the mock backoffice state. */
+export function readRuntimeValue(key: string): unknown {
+  const row: unknown = runtimeDb().prepare("SELECT value FROM runtime_state WHERE key = ?").get(key);
+  if (!isRecord(row) || typeof row.value !== "string") return null;
+  try {
+    return JSON.parse(row.value);
+  } catch {
+    return null;
+  }
+}
+
+export function writeRuntimeValue(key: string, value: unknown): void {
+  runtimeDb().prepare(`
+    INSERT INTO runtime_state (key, value, updated_at)
+    VALUES (?, ?, ?)
+    ON CONFLICT(key) DO UPDATE SET
+      value = excluded.value,
+      updated_at = excluded.updated_at
+  `).run(key, JSON.stringify(value), new Date().toISOString());
+}

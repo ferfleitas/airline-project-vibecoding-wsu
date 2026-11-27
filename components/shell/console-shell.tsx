@@ -9,7 +9,17 @@ import { useOpsVersion } from "@/components/shell/ops-version";
 import { NotificationBell } from "@/components/shell/notification-bell";
 import { cn } from "@/lib/utils";
 
-type NavId = "overview" | "agents" | "airport" | "approvals" | "settings" | "help";
+export type NavId =
+  | "overview"
+  | "approvals"
+  | "airport"
+  | "agents"
+  | "orchestration"
+  | "executions"
+  | "configuration"
+  | "audit"
+  | "settings"
+  | "help";
 
 const PauseContext = createContext({ paused: false, toggle: () => {} });
 
@@ -17,11 +27,33 @@ export function useAgentsPaused() {
   return useContext(PauseContext);
 }
 
-const NAV: { id: NavId; href: string; label: string; icon: string }[] = [
-  { id: "overview", href: "/", label: "Overview", icon: "grid_view" },
-  { id: "agents", href: "/agents", label: "Agents", icon: "smart_toy" },
-  { id: "airport", href: "/airport", label: "Airport", icon: "connecting_airports" },
-  { id: "approvals", href: "/desk", label: "Approvals", icon: "fact_check" },
+type NavItem = { id: NavId; href: string; label: string; icon: string };
+
+const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
+  {
+    title: "Operations",
+    items: [
+      { id: "overview", href: "/", label: "Overview", icon: "grid_view" },
+      { id: "approvals", href: "/desk", label: "Decision Room", icon: "fact_check" },
+      { id: "airport", href: "/airport", label: "Airport", icon: "connecting_airports" },
+    ],
+  },
+  {
+    title: "AI control",
+    items: [
+      { id: "agents", href: "/agents", label: "Agents", icon: "smart_toy" },
+      { id: "orchestration", href: "/orchestration", label: "Orchestration", icon: "hub" },
+      { id: "executions", href: "/executions", label: "Executions", icon: "timeline" },
+    ],
+  },
+  {
+    title: "Governance",
+    items: [
+      { id: "configuration", href: "/configuration", label: "Configuration", icon: "tune" },
+      { id: "audit", href: "/audit", label: "Audit", icon: "receipt_long" },
+      { id: "settings", href: "/settings", label: "Settings", icon: "settings" },
+    ],
+  },
 ];
 
 export function ConsoleShell({
@@ -156,46 +188,39 @@ export function ConsoleShell({
       <aside className={cn("fixed bottom-0 left-0 top-11 z-40 flex w-[248px] flex-col justify-between overflow-y-auto border-r border-hairline bg-canvas", open ? "flex" : "hidden lg:flex")}>
         <div className="flex flex-col py-2">
           <GlobalSearch inputId="drawer-search" variant="drawer" inputRef={drawerSearch} onNavigate={() => setOpen(false)} />
-          <div className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted">Operate</div>
-          <nav className="flex flex-col gap-0.5 px-1">
-            {NAV.map((item) => {
-              const current = item.id === active;
-              return (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  aria-current={current ? "page" : undefined}
-                  onClick={() => setOpen(false)}
-                  className={cn(
-                    "flex items-center justify-between rounded-[11px] px-2 py-1.5 text-[13px]",
-                    current ? "bg-primary-container font-semibold text-on-primary" : "text-on-surface-variant hover:bg-surface-raised hover:text-on-surface",
-                  )}
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Icon name={item.icon} className="text-[18px]" />
-                    {item.label}
-                  </span>
-                  {item.id === "approvals" && approvals > 0 ? (
-                    <span className="rounded-full bg-critical-tint px-1.5 py-0.5 text-[11px] font-bold leading-none text-critical-ink">{approvals}</span>
-                  ) : null}
-                </Link>
-              );
-            })}
-          </nav>
-          <div className="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-muted">System</div>
+          {NAV_GROUPS.map((group) => (
+            <div key={group.title} className="flex flex-col">
+              <div className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-muted">{group.title}</div>
+              <nav className="flex flex-col gap-0.5 px-1" aria-label={group.title}>
+                {group.items.map((item) => {
+                  const current = item.id === active;
+                  return (
+                    <Link
+                      key={item.id}
+                      href={item.href}
+                      aria-current={current ? "page" : undefined}
+                      onClick={() => setOpen(false)}
+                      className={cn(
+                        "flex items-center justify-between rounded-[11px] px-2 py-1.5 text-[13px]",
+                        current ? "bg-primary-container font-semibold text-on-primary" : "text-on-surface-variant hover:bg-surface-raised hover:text-on-surface",
+                      )}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Icon name={item.icon} className="text-[18px]" />
+                        {item.label}
+                      </span>
+                      {item.id === "approvals" && approvals > 0 ? (
+                        <span className="rounded-full bg-critical-tint px-1.5 py-0.5 text-[11px] font-bold leading-none text-critical-ink">{approvals}</span>
+                      ) : null}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+          ))}
+        </div>
+        <div className="flex flex-col pb-2">
           <nav className="flex flex-col gap-0.5 px-1 text-[13px] text-on-surface-variant">
-            <Link
-              href="/settings"
-              aria-current={active === "settings" ? "page" : undefined}
-              onClick={() => setOpen(false)}
-              className={cn(
-                "flex items-center gap-2.5 rounded-[11px] px-2 py-1.5",
-                active === "settings" ? "bg-primary-container font-semibold text-on-primary" : "hover:bg-surface-raised",
-              )}
-            >
-              <Icon name="settings" className="text-[18px]" />
-              Settings
-            </Link>
             <Link
               href="/help"
               aria-current={active === "help" ? "page" : undefined}

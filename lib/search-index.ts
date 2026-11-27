@@ -24,6 +24,10 @@ const PAGES: Entry[] = [
   page("airport", "Airport", "MCI departure board, noon departures, departures by hour", "/airport", ["departures", "schedule", "board", "aeropuerto", "vuelos", "salidas"]),
   page("bank", "Departure bank", "Every MCI departure with priority filters", "/airport#bank", ["flights", "schedule", "table", "vuelos"]),
   page("approvals", "Approvals", "Decision room: open conflicts and the flight approval", "/desk", ["desk", "decision", "conflicts", "queue", "aprobaciones", "conflictos"]),
+  page("orchestration", "Orchestration", "How the agents feed the orchestrator and the regulatory engine", "/orchestration", ["flow", "network", "graph", "orquestacion"]),
+  page("executions", "Executions", "Decision and run summary, with tracing status", "/executions", ["runs", "history", "ejecuciones", "historial"]),
+  page("audit", "Audit", "Changes and events on this console", "/audit", ["log", "history", "auditoria", "registro"]),
+  page("configuration", "Configuration", "Profiles, runtime settings, and what is not configured", "/configuration", ["config", "governance", "runtime", "configuracion"]),
   page("settings", "Settings", "Appearance, agents, notifications, channels, export, local log", "/settings", ["preferences", "configuration", "ajustes", "configuracion"]),
 ];
 
@@ -93,7 +97,7 @@ function agentEntries(reports: AgentReport[], contract: (id: SeatId) => SeatCont
       kind: "agent",
       title: report.identity.name,
       subtitle: `${report.identity.role} · ${AUTHORITY_LABEL[report.authority]}`,
-      href: `/agents?agent=${encodeURIComponent(id)}`,
+      href: `/agents/${encodeURIComponent(id)}`,
       keys: [id],
       text: [...report.rules, report.finding, report.recommendation, report.humanCounterpart, ...ruleIds],
     };
@@ -107,7 +111,7 @@ function orchestratorEntry(orchestration: Orchestration): Entry {
     kind: "agent",
     title: identity.name,
     subtitle: `${identity.role} · ${AUTHORITY_LABEL[orchestration.authority]}`,
-    href: `/agents?agent=${encodeURIComponent(identity.id)}`,
+    href: `/agents/${encodeURIComponent(identity.id)}`,
     keys: [identity.id],
     text: [orchestration.mapLine, orchestration.humanCounterpart, "regulatory engine", "ranking"],
   };
@@ -172,7 +176,7 @@ function ruleEntries(rules: RuleSummary[], reports: AgentReport[]): Entry[] {
       kind: "rule",
       title: `${rule.id} · ${rule.area}`,
       subtitle: `${rule.source} · ${owner}`,
-      href: rule.seats[0] ? `/agents?agent=${encodeURIComponent(rule.seats[0])}` : "/desk",
+      href: rule.seats[0] ? `/agents/${encodeURIComponent(rule.seats[0])}` : "/desk",
       keys: [rule.id],
       text: [rule.type, rule.ownerAgent, ...rule.checks],
     };

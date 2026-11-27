@@ -1,3 +1,5 @@
+import { ControlStrip } from "@/components/backoffice/overview/control-strip";
+import type { RegistryEntry } from "@/lib/agent-registry";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ConsoleShell } from "@/components/shell/console-shell";
@@ -24,7 +26,7 @@ const GENERAL_JOB: Record<string, string> = {
   maintenance: "Can block an aircraft outside its maintenance window. Does not vote a destination.",
 };
 
-export function OperationsBrief({ seed, reports, orchestration }: { seed: DeskSeed; reports: AgentReport[]; orchestration: Orchestration }) {
+export function OperationsBrief({ seed, reports, orchestration, registry }: { seed: DeskSeed; reports: AgentReport[]; orchestration: Orchestration; registry: RegistryEntry[] }) {
   const booked = dashboardValue(seed, "Total booked passengers");
   const hotelsAvailable = dashboardValue(seed, "Hotel rooms currently available");
   const hotelsRequired = dashboardValue(seed, "Estimated hotel rooms required");
@@ -36,6 +38,7 @@ export function OperationsBrief({ seed, reports, orchestration }: { seed: DeskSe
   return (
     <ConsoleShell active="overview" approvals={conflicts.length} inspector={<OverviewInspector conflictCount={conflicts.length} />}>
       <div className="mx-auto flex w-full max-w-[1720px] flex-col gap-5 p-4 lg:p-6">
+        <ControlStrip registry={registry} orchestration={orchestration} reportCount={reports.length} />
         <section className="relative overflow-hidden rounded-[28px] bg-command p-6 text-on-command shadow-xl lg:p-8">
           <div className="pointer-events-none absolute bottom-0 right-0 top-0 flex w-1/2 items-center justify-end overflow-hidden opacity-[0.07]">
             <svg className="translate-x-16 text-on-command" fill="none" height="320" viewBox="0 0 640 320" width="640">
@@ -133,7 +136,7 @@ export function OperationsBrief({ seed, reports, orchestration }: { seed: DeskSe
             <div className="flex flex-wrap items-center gap-4">
               <Link href="/agents" className="border-b-2 border-primary pb-3 text-[15px] font-semibold text-primary">Agents</Link>
               <Link href="/airport" className="pb-3 text-[15px] font-medium text-muted">Airport</Link>
-              <Link href="/desk" className="pb-3 text-[15px] font-medium text-muted">Approvals</Link>
+              <Link href="/desk" className="pb-3 text-[15px] font-medium text-muted">Decision Room</Link>
             </div>
             <p className="pb-3 font-mono text-[11px] text-muted">Seed {seed.manifest.seedVersion}</p>
           </div>

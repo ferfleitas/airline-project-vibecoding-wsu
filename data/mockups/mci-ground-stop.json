@@ -1,0 +1,79 @@
+{
+  "notice": "SIMULATED. Illustrative records for the MCI ground-stop scenario. They are not produced by a recorded runtime, no tracing exists behind them, and nothing here was sent to any system. Live agent findings and option states are computed by the app, not read from this file.",
+  "scenario": {
+    "id": "mci-ground-stop-wed-1220",
+    "title": "MCI ground stop",
+    "window": "Wednesday 12:20 CDT",
+    "severity": "High",
+    "status": "Decision required",
+    "hub": "MCI",
+    "affectedAreas": ["Weather / ATC", "Aircraft / Dispatch", "Crew", "Passenger", "Maintenance"],
+    "focusTail": "A31",
+    "summary": "No Southwest aircraft may depart toward MCI. A31 is airborne on the DEN-SLC-MDW-LAS rotation. Reopening time is unknown."
+  },
+  "executions": [
+    {
+      "id": "exec-1042",
+      "scenario": "mci-ground-stop-wed-1220",
+      "status": "Completed",
+      "trigger": "Scenario loaded",
+      "startedAt": "2026-11-25T17:20:10Z",
+      "environment": "Scenario",
+      "outcome": "Options prepared. Decision pending.",
+      "steps": [
+        { "at": "17:20:10", "label": "Scenario loaded", "actor": "Shared state", "state": "Completed" },
+        { "at": "17:20:11", "label": "Weather / ATC", "actor": "weather-atc", "state": "Completed" },
+        { "at": "17:20:11", "label": "Aircraft / Dispatch", "actor": "dispatch", "state": "Completed" },
+        { "at": "17:20:11", "label": "Crew", "actor": "crew", "state": "Completed" },
+        { "at": "17:20:11", "label": "Passenger", "actor": "passenger", "state": "Completed" },
+        { "at": "17:20:11", "label": "Maintenance", "actor": "maintenance", "state": "Completed" },
+        { "at": "17:20:11", "label": "Orchestrator", "actor": "orchestrator", "state": "Completed" },
+        { "at": "17:20:11", "label": "Regulatory engine", "actor": "regulatory-engine", "state": "Evaluated" },
+        { "at": "17:20:12", "label": "Human decision", "actor": "human", "state": "Pending" }
+      ]
+    },
+    {
+      "id": "exec-1041",
+      "scenario": "mci-ground-stop-wed-1220",
+      "status": "Completed",
+      "trigger": "Profile saved: Crew",
+      "startedAt": "2026-11-25T16:58:42Z",
+      "environment": "Scenario",
+      "outcome": "Options re-evaluated. Decision pending.",
+      "steps": [
+        { "at": "16:58:42", "label": "Scenario loaded", "actor": "Shared state", "state": "Completed" },
+        { "at": "16:58:42", "label": "Crew", "actor": "crew", "state": "Completed" },
+        { "at": "16:58:42", "label": "Orchestrator", "actor": "orchestrator", "state": "Completed" },
+        { "at": "16:58:42", "label": "Regulatory engine", "actor": "regulatory-engine", "state": "Evaluated" },
+        { "at": "16:58:43", "label": "Human decision", "actor": "human", "state": "Pending" }
+      ]
+    },
+    {
+      "id": "exec-1040",
+      "scenario": "mci-ground-stop-wed-1220",
+      "status": "Stopped",
+      "trigger": "Agents paused by operator",
+      "startedAt": "2026-11-25T16:41:05Z",
+      "environment": "Scenario",
+      "outcome": "Paused before the orchestrator step. No decision recorded.",
+      "steps": [
+        { "at": "16:41:05", "label": "Scenario loaded", "actor": "Shared state", "state": "Completed" },
+        { "at": "16:41:05", "label": "Weather / ATC", "actor": "weather-atc", "state": "Completed" },
+        { "at": "16:41:05", "label": "Aircraft / Dispatch", "actor": "dispatch", "state": "Completed" },
+        { "at": "16:41:06", "label": "Orchestrator", "actor": "orchestrator", "state": "Not run" }
+      ]
+    }
+  ],
+  "auditEvents": [
+    { "id": "aud-310", "at": "2026-11-25T17:20:12Z", "actor": "system", "action": "Options prepared", "target": "MCI ground stop", "detail": "Three predefined options evaluated by the regulatory engine.", "source": "Simulated" },
+    { "id": "aud-309", "at": "2026-11-25T16:58:42Z", "actor": "Operator (demo)", "action": "Profile saved", "target": "Crew", "detail": "Display name and rules changed. Specialist logic unchanged.", "source": "Simulated" },
+    { "id": "aud-308", "at": "2026-11-25T16:41:05Z", "actor": "Operator (demo)", "action": "Agents paused", "target": "All agents", "detail": "Decision recording blocked until resumed.", "source": "Simulated" },
+    { "id": "aud-307", "at": "2026-11-25T16:12:00Z", "actor": "system", "action": "Declared agent added", "target": "Console declaration", "detail": "Declared only. No runtime code attached.", "source": "Simulated" },
+    { "id": "aud-306", "at": "2026-11-25T15:40:00Z", "actor": "system", "action": "Seed loaded", "target": "Scenario seed", "detail": "Keynote, workbook, schedule, and tiers read from data/seed.", "source": "Simulated" }
+  ],
+  "configuration": {
+    "profileFields": ["Display name", "Role label", "Rules list", "Profile JSON"],
+    "runtimeNotConfigured": ["Model", "Temperature", "Max tokens", "Prompt text", "API keys", "Tool bindings", "Timeouts and retries"],
+    "scenarioFields": ["Scenario seed version", "Keynote card", "Workbook rows", "Hotel availability"]
+  }
+}
