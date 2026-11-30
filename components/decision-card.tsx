@@ -139,13 +139,14 @@ export function DecisionCard({ decision, user, permissions }: { decision: Decisi
           <OptionRow key={o.id} option={o} recommended={o.id === decision.recommendedOptionId} selectable={open} />
         ))}
         {open || escalatable ? (
-          <div className="space-y-3 pt-3">
-            <textarea name="comment" rows={2} maxLength={500} placeholder="Comment or reason (saved in the audit log)" className="field" />
+          <div className="sticky bottom-4 z-10 space-y-3 rounded-card border border-hairline bg-canvas/90 p-4 backdrop-blur-xl">
+            <p className="text-caption text-muted">{open ? "Choose an option above, then decide. Your choice is saved in the audit log." : "Only an administrator can decide this one now."}</p>
+            <textarea name="comment" rows={1} maxLength={500} placeholder="Comment or reason (optional)" className="field" />
             <div className="flex flex-wrap gap-2">
               {open ? (
                 <>
                   <button type="submit" name="mode" value="accept" className="btn-primary">
-                    Accept selected option
+                    Accept the selected option
                   </button>
                   <button type="submit" name="mode" value="reject" className="btn-secondary">
                     Reject suggestion
