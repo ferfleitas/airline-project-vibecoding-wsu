@@ -15,9 +15,14 @@ export default async function ReportPage({ searchParams }: { searchParams: PageQ
       <Flash query={query} />
       <Hero eyebrow={`Report · ${report.scope}`} title={report.title} description={report.summary}>
         {has(user, model.permissions, "report.download") ? (
-          <a href="/api/report" className="btn bg-canvas text-ink hover:bg-surface-raised">
-            Download (.md)
-          </a>
+          <>
+            <a href="/api/report/pdf" className="btn bg-canvas text-ink hover:bg-surface-raised">
+              Download PDF
+            </a>
+            <a href="/api/report" className="btn border border-on-command/40 text-on-command hover:bg-white/10">
+              Markdown
+            </a>
+          </>
         ) : null}
         <span className="text-caption text-on-command/70">Generated {when(report.generatedAt)} UTC</span>
       </Hero>
@@ -49,11 +54,11 @@ export default async function ReportPage({ searchParams }: { searchParams: PageQ
         </div>
       </Panel>
 
-      <Panel title="Problems">
+      <Panel title="Problems" action={<a href="/api/report/pdf" className="btn-secondary h-8 px-3">Full PDF report</a>}>
         <div className="relative overflow-x-auto">
           <table className="data-table min-w-[640px]">
             <thead>
-              <tr><th>Severity</th><th>Problem</th><th>Agent</th><th>Possible solution</th><th>State</th></tr>
+              <tr><th>Severity</th><th>Problem</th><th>Agent</th><th>Possible solution</th><th>State</th><th>PDF</th></tr>
             </thead>
             <tbody>
               {report.problems.map((p) => (
@@ -63,6 +68,11 @@ export default async function ReportPage({ searchParams }: { searchParams: PageQ
                   <td>{p.agent}</td>
                   <td>{p.suggestion}</td>
                   <td>{p.status}</td>
+                  <td>
+                    <a href={`/api/report/pdf?issue=${encodeURIComponent(p.id)}`} className="font-medium text-primary">
+                      Download
+                    </a>
+                  </td>
                 </tr>
               ))}
             </tbody>

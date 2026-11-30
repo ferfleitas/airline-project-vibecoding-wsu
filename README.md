@@ -36,7 +36,7 @@ Every account uses the password `1234`.
 | `/suggestions` | Everyone | Inbox; open one to accept an option, reject or escalate |
 | `/status` | Departments | What the agent may do, its apps and recent activity |
 | `/alerts` | Everyone | Alerts by priority (P0–P3), acknowledgment, overdue |
-| `/report` | Everyone | Department report, downloadable as Markdown |
+| `/report` | Everyone | Department report, downloadable as PDF (every problem with its solution, what is involved and the decision; or one problem at a time) and as Markdown |
 | `/settings` | Everyone | Light, dark or device theme; password |
 | `/admin` | Admin | Control center: all agents connected to the orchestrator |
 | `/admin/agents` | Admin | Per agent: power, thresholds, autonomy, channels, connections, restore defaults |

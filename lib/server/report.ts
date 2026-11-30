@@ -20,7 +20,7 @@ export interface ReportData {
   title: string;
   summary: string;
   agents: { name: string; status: string; notes: string }[];
-  problems: { severity: string; title: string; agent: string; status: string; suggestion: string }[];
+  problems: { id: string; severity: string; title: string; agent: string; status: string; suggestion: string }[];
   decisions: { title: string; approver: string; status: string; recommended: string; chosen: string; decidedBy: string; comment: string; escalation: string }[];
   activity: { at: string; agent: string; description: string; held: boolean }[];
   audit: repo.AuditEntry[];
@@ -50,6 +50,7 @@ export function buildReport(model: Model, user: repo.User): ReportData {
   const problems = model.issues
     .filter((i) => canSee(user, i.visibleTo))
     .map((i) => ({
+      id: i.id,
       severity: i.severity,
       title: i.title,
       agent: agentName(i.agentId),
