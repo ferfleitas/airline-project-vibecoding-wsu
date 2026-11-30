@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SuggestionsTable } from "@/components/suggestions-table";
 import { Flash, Hero, Panel } from "@/components/ui";
-import { DEPARTMENTS, isDepartmentId } from "@/lib/engine/catalog";
+import { DEPARTMENTS, agentName, isDepartmentId } from "@/lib/engine/catalog";
 import { requireUser } from "@/lib/server/auth";
 import { loadModel } from "@/lib/server/model";
 import { canSee, isAdmin } from "@/lib/server/permissions";
@@ -12,30 +12,32 @@ const VIEWS = [
   { id: "all", label: "All" },
 ] as const;
 
-export default async function SuggestionsPage({ searchParams }: { searchParams: Promise<{ msg?: string; error?: string; view?: string; department?: string }> }) {
+export default async function SuggestionsPage({ searchParams }: { searchParams: Promise<{ msg?: string; error?: string; view?: string; department?: string; q?: string }> }) {
   const user = await requireUser();
   const query = await searchParams;
   const model = loadModel();
   const view = VIEWS.find((v) => v.id === query.view)?.id ?? "open";
+  const q = (query.q ?? "").trim().toLowerCase();
   const department = query.department && isDepartmentId(query.department) ? query.department : "";
 
   const rows = model.decisions
     .filter((d) => canSee(user, d.visibleTo))
     .filter((d) => view === "all" || d.pending === (view === "open"))
-    .filter((d) => !department || d.approver === department);
+    .filter((d) => !department || d.approver === department)
+    .filter((d) => !q || `${d.title} ${d.subject} ${d.summary} ${agentName(d.agentId)}`.toLowerCase().includes(q));
 
   return (
     <>
       <Flash query={query} />
-      <Hero eyebrow="Inbox" title="Suggestions" description="Agents prepare the options. Open a suggestion to accept, reject or escalate it." />
+      <Hero eyebrow="Decisions" title="Approvals" description="Agents prepare the options. Open a suggestion to accept, reject or escalate it." />
       <Panel
-        title={`${rows.length} suggestion${rows.length === 1 ? "" : "s"}`}
+        title={`${rows.length} suggestion${rows.length === 1 ? "" : "s"}${q ? ` for “${q}”` : ""}`}
         action={
           <div className="flex flex-wrap items-center gap-2">
             {VIEWS.map((v) => (
               <Link
                 key={v.id}
-                href={`/suggestions?view=${v.id}${department ? `&department=${department}` : ""}`}
+                href={`/suggestions?view=${v.id}${department ? `&department=${department}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
                 aria-current={view === v.id ? "page" : undefined}
                 className={view === v.id ? "btn-primary h-8 px-3" : "btn-secondary h-8 px-3"}
               >
@@ -45,6 +47,7 @@ export default async function SuggestionsPage({ searchParams }: { searchParams: 
             {isAdmin(user) ? (
               <form className="flex items-center gap-2">
                 <input type="hidden" name="view" value={view} />
+                <input type="hidden" name="q" value={q} />
                 <select name="department" defaultValue={department} aria-label="Deciding department" className="field h-8 w-auto py-0">
                   <option value="">All departments</option>
                   {DEPARTMENTS.map((d) => (

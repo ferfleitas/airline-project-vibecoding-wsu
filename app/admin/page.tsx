@@ -1,9 +1,10 @@
 import { resetScenario } from "../actions/suggestions";
 import { AircraftPanel } from "@/components/aircraft-panel";
 import { ConflictsTable } from "@/components/conflicts-table";
+import { Inspector } from "@/components/inspector";
 import { HubMap } from "@/components/hub-map";
 import { SuggestionsTable } from "@/components/suggestions-table";
-import { Flash, Hero, Panel, Stat, type PageQuery } from "@/components/ui";
+import { Empty, Flash, Hero, Panel, Stat, type PageQuery } from "@/components/ui";
 import { AGENTS } from "@/lib/engine/catalog";
 import { requireAdmin } from "@/lib/server/auth";
 import { loadModel, notificationsFor } from "@/lib/server/model";
@@ -23,33 +24,24 @@ export default async function AdminPage({ searchParams }: { searchParams: PageQu
       <Hero eyebrow="Control center" title={model.scenario.title} description={model.scenario.summary} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Agents online" value={`${online}/${AGENTS.length}`} tone={online === AGENTS.length ? "success" : "caution"} />
-        <Stat label="Open suggestions" value={pending} />
-        <Stat label="Need your attention" value={forAdmin.length} tone="caution" />
-        <Stat label="Overdue alerts" value={overdue} tone={overdue ? "critical" : "success"} />
+        <Stat label="Agents online" icon="agents" value={`${online}/${AGENTS.length}`} progress={online / AGENTS.length} tone={online === AGENTS.length ? "success" : "caution"} hint="Connected to the orchestrator" />
+        <Stat label="Open suggestions" icon="inbox" value={pending} hint="Across all departments" />
+        <Stat label="Need your attention" icon="alert" value={forAdmin.length} tone="caution" hint="Escalated, COO or re-review" />
+        <Stat label="Overdue alerts" icon="clock" value={overdue} tone={overdue ? "critical" : "success"} hint={overdue ? "Backup contact notified" : "All acknowledged in time"} />
       </div>
 
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="min-w-0 space-y-6">
       <Panel title="Connected agents">
         <p className="mb-4 text-caption text-muted">Select an agent to change its settings and connections.</p>
         <HubMap settings={model.settings} states={model.states} />
       </Panel>
 
       <Panel title="Waiting for you, escalated or needing re-review">
-        <SuggestionsTable decisions={forAdmin} empty="Nothing needs you right now." />
+        {forAdmin.length ? <SuggestionsTable decisions={forAdmin} /> : <Empty>Nothing needs you right now.</Empty>}
       </Panel>
 
       <AircraftPanel model={model} user={user} back="/admin" />
-
-      <Panel title="Network indicators">
-        <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {model.scenario.indicators.map((i) => (
-            <div key={i.label} className="panel-tint">
-              <dt className="text-caption text-muted">{i.label}</dt>
-              <dd className="mt-1 text-ui font-semibold text-ink">{i.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </Panel>
 
       <Panel title="A31: data that conflicts between sources">
         <ConflictsTable conflicts={model.scenario.conflicts} />
@@ -64,6 +56,9 @@ export default async function AdminPage({ searchParams }: { searchParams: PageQu
         </form>
         <p className="mt-3 text-caption text-muted">Clears decisions, releases, aircraft clearances and acknowledgments. Settings, users and the audit log are kept.</p>
       </Panel>
+        </div>
+        <Inspector model={model} user={user} />
+      </div>
     </>
   );
 }

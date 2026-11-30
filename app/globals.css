@@ -102,22 +102,22 @@
 @layer components {
   /* Typography */
   .h1 {
-    @apply font-display text-headline-xl text-ink;
+    @apply font-display text-headline-xl tracking-tight text-ink;
   }
   .h2 {
-    @apply font-display text-headline-md text-ink;
+    @apply font-display text-headline-md tracking-tight text-ink;
   }
   .h3 {
     @apply text-title text-ink;
   }
   .eyebrow {
-    @apply text-caption font-medium uppercase tracking-[0.06em] text-muted;
+    @apply text-caption font-semibold uppercase tracking-[0.06em] text-muted;
   }
   .lede {
     @apply text-ui text-muted;
   }
 
-  /* Surfaces */
+  /* Surfaces: hairline only, no shadow. Elevation comes from surface colour. */
   .card {
     @apply rounded-card border border-hairline bg-canvas p-6;
   }
@@ -125,24 +125,22 @@
     @apply rounded-control bg-surface p-4;
   }
 
-  /* Buttons: one action per view is yellow, everything else is primary or quiet. */
+  /* Buttons: one pill grammar. Primary (Southwest blue) is the only action colour; pressed = scale(0.95). */
   .btn {
-    @apply inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-control px-4 text-ui font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-pill px-5 text-ui font-normal transition duration-150 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40;
   }
-  .btn-primary {
+  .btn-primary,
+  .btn-action {
     @apply btn bg-primary text-on-primary hover:bg-primary-pressed;
   }
-  .btn-action {
-    @apply btn bg-action text-on-action hover:bg-action-pressed;
-  }
   .btn-secondary {
-    @apply btn border border-hairline bg-canvas text-ink hover:bg-surface-raised;
+    @apply btn border border-primary bg-transparent text-primary hover:bg-primary-tint;
   }
   .btn-danger {
     @apply btn bg-critical text-white hover:brightness-90;
   }
   .btn-ghost {
-    @apply btn text-primary hover:bg-primary-tint;
+    @apply btn px-3 text-primary hover:bg-primary-tint;
   }
 
   /* Badges */

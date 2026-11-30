@@ -3,9 +3,10 @@ import { redirect } from "next/navigation";
 import { ActivityList } from "@/components/activity-list";
 import { AircraftPanel } from "@/components/aircraft-panel";
 import { AppsTable } from "@/components/apps-table";
+import { Inspector } from "@/components/inspector";
 import { ProblemsTable } from "@/components/problems-table";
 import { SuggestionsTable } from "@/components/suggestions-table";
-import { AgentStatusBadge, Flash, Hero, Panel, Stat, type PageQuery } from "@/components/ui";
+import { AgentStatusBadge, Empty, Flash, Hero, Panel, Stat, type PageQuery } from "@/components/ui";
 import { DEPARTMENTS, departmentName, getAgent } from "@/lib/engine/catalog";
 import { requireUser } from "@/lib/server/auth";
 import { loadModel, notificationsFor } from "@/lib/server/model";
@@ -29,14 +30,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pa
       <Hero eyebrow={departmentName(user.departmentId)} title={model.scenario.title} description={model.scenario.summary} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="My agent" value={<AgentStatusBadge value={model.states[agent.id].status} />} />
-        <Stat label="Suggestions for us" value={mine.length} tone="caution" />
-        <Stat label="Open problems" value={issues.length} tone="critical" />
-        <Stat label="Unacknowledged alerts" value={unread} />
+        <Stat label="My agent" icon="agents" value={<AgentStatusBadge value={model.states[agent.id].status} />} hint={agent.name} />
+        <Stat label="Approvals for us" icon="inbox" value={mine.length} tone={mine.length ? "caution" : "success"} hint="Waiting for your department" />
+        <Stat label="Open problems" icon="alert" value={issues.length} tone={issues.length ? "critical" : "success"} hint="Visible to your department" />
+        <Stat label="Unacknowledged alerts" icon="bell" value={unread} tone={unread ? "caution" : "success"} hint={unread ? "Acknowledge to show it is handled" : "You are up to date"} />
       </div>
 
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="min-w-0 space-y-6">
       <Panel title="Suggestions waiting for us">
-        <SuggestionsTable decisions={mine} empty="Nothing is waiting for your department." />
+        {mine.length ? <SuggestionsTable decisions={mine} /> : <Empty>Nothing is waiting for your department.</Empty>}
       </Panel>
 
       {user.departmentId === "maintenance" ? <AircraftPanel model={model} user={user} back="/dashboard" /> : null}
@@ -65,6 +68,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pa
       <Panel title={user.departmentId === "weather" ? "Published events" : "Agent activity"}>
         <ActivityList items={model.scenario.activity.filter((a) => canSee(user, a.visibleTo))} />
       </Panel>
+        </div>
+        <Inspector model={model} user={user} />
+      </div>
     </>
   );
 }

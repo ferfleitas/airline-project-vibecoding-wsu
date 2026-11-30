@@ -48,7 +48,7 @@ const config: Config = {
       },
       borderRadius: {
         control: "11px",
-        card: "20px",
+        card: "18px",
         banner: "28px",
         pill: "9999px",
       },

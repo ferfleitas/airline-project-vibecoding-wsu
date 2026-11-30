@@ -144,7 +144,7 @@ export function DecisionCard({ decision, user, permissions }: { decision: Decisi
             <div className="flex flex-wrap gap-2">
               {open ? (
                 <>
-                  <button type="submit" name="mode" value="accept" className="btn-action">
+                  <button type="submit" name="mode" value="accept" className="btn-primary">
                     Accept selected option
                   </button>
                   <button type="submit" name="mode" value="reject" className="btn-secondary">
