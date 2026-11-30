@@ -1,7 +1,7 @@
 import { restoreGlobal, saveAlerts } from "@/app/actions/settings";
 import { NotificationList } from "@/components/notifications";
 import { Flash, Hero, Panel, type PageQuery } from "@/components/ui";
-import { ALERT_CHANNELS, PRIORITIES, PRIORITY_MEANING, channelRule } from "@/lib/engine/alerts";
+import { ALERT_CHANNELS, PRIORITIES, PRIORITY_LABEL, PRIORITY_MEANING, channelRule } from "@/lib/engine/alerts";
 import { DEPARTMENTS } from "@/lib/engine/catalog";
 import { requireAdmin } from "@/lib/server/auth";
 import { loadModel, notificationsFor } from "@/lib/server/model";
@@ -25,7 +25,7 @@ export default async function AlertRulesPage({ searchParams }: { searchParams: P
             <table className="data-table min-w-[760px]">
               <thead>
                 <tr>
-                  <th>Priority</th>
+                  <th>Alert level</th>
                   <th>Respond within (s)</th>
                   {ALERT_CHANNELS.map((c) => (
                     <th key={c.id}>{c.label}</th>
@@ -36,11 +36,11 @@ export default async function AlertRulesPage({ searchParams }: { searchParams: P
                 {PRIORITIES.map((p) => (
                   <tr key={p}>
                     <td>
-                      <div className="text-ui font-semibold text-ink">{p}</div>
+                      <div className="text-ui font-semibold text-ink">{PRIORITY_LABEL[p]}</div>
                       <div className="mt-1 max-w-xs text-caption text-muted">{PRIORITY_MEANING[p]}</div>
                     </td>
                     <td>
-                      <input type="number" name={`ack:${p}`} aria-label={`${p} response time`} defaultValue={alerts.ackSeconds[p]} min={0} max={604800} required className="field w-28" />
+                      <input type="number" name={`ack:${p}`} aria-label={`${PRIORITY_LABEL[p]} response time`} defaultValue={alerts.ackSeconds[p]} min={0} max={604800} required className="field w-28" />
                     </td>
                     {ALERT_CHANNELS.map((c) => {
                       const rule = channelRule(p, c.id);
@@ -49,7 +49,7 @@ export default async function AlertRulesPage({ searchParams }: { searchParams: P
                           <input
                             type="checkbox"
                             name={`channel:${p}:${c.id}`}
-                            aria-label={`${p} ${c.label}${rule !== "optional" ? ` (${rule})` : ""}`}
+                            aria-label={`${PRIORITY_LABEL[p]} ${c.label}${rule !== "optional" ? ` (${rule})` : ""}`}
                             title={rule === "optional" ? undefined : rule === "required" ? "Required" : "Not allowed"}
                             defaultChecked={alerts.channels[p].includes(c.id)}
                             disabled={rule !== "optional"}
@@ -63,7 +63,7 @@ export default async function AlertRulesPage({ searchParams }: { searchParams: P
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-caption text-muted">Greyed boxes are fixed by policy. 0 seconds means no acknowledgment is needed (P3 only).</p>
+          <p className="mt-3 text-caption text-muted">Greyed boxes are fixed by policy. 0 seconds means no acknowledgment is needed (For information only).</p>
         </Panel>
 
         <Panel title="Recipients and backup contacts">

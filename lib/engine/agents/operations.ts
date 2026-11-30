@@ -121,7 +121,7 @@ export function buildOperations(ctx: Context): Contribution {
       {
         id: "dec-a31-airborne",
         title: "A31 airborne toward MCI: hold, continue or divert",
-        subject: `Flight A31 · ${FACTS.passengers} passengers · crew ${FACTS.crewId} · P1`,
+        subject: `Flight A31 · ${FACTS.passengers} passengers · crew ${FACTS.crewId} · top priority`,
         agentId: "sw_operations_agent",
         action: "recommend_hold_continue_divert",
         approver: "coo",
@@ -142,14 +142,14 @@ export function buildOperations(ctx: Context): Contribution {
         agentId: "sw_operations_agent",
         action: "recommend_delay_or_cancel_flights",
         approver: "operations",
-        summary: `${highPriority} of them are P1 or P2. Choose how to treat the departure bank while reopening is unknown.`,
+        summary: `${highPriority} of them are top or high priority. Choose how to treat the departure bank while reopening is unknown.`,
         options: [
           option("rolling_delay", "Rolling delay, reviewed every hour", "Delay the bank and review as reopening scenarios change.", "Not estimated.", [
             check("sw_operations_agent", "ok", "Keeps every flight recoverable."),
             check("crew_scheduling_agent", "risk", "Long delays consume crew duty time."),
             check("customer_service_agent", "risk", "Connections are exposed while delays roll."),
           ]),
-          option("pre_cancel_low", "Pre-cancel P4 departures in the window", "Free crews and aircraft for P1 and P2 flights.", "Not estimated.", [
+          option("pre_cancel_low", "Pre-cancel low-priority departures in the window", "Free crews and aircraft for top and high-priority flights.", "Not estimated.", [
             check("sw_operations_agent", "ok", "Reduces pressure on the ramp after reopening."),
             check("customer_service_agent", "risk", "Cancelled passengers need new itineraries."),
             check("network_planning_agent", "unknown", "Next-day aircraft positioning not simulated for this set."),

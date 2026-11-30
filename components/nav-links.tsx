@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Icon, type IconName } from "./icons";
 
 export interface NavItem {
   href: string;
   label: string;
+  icon: IconName;
   count?: number;
 }
 
@@ -20,12 +22,15 @@ export function NavLinks({ items }: { items: NavItem[] }) {
             <Link
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`flex items-center justify-between gap-2 whitespace-nowrap rounded-control px-3 py-2 text-ui transition-colors ${
-                active ? "bg-white/15 font-semibold text-on-command" : "text-on-command/70 hover:bg-white/10 hover:text-on-command"
+              className={`flex items-center gap-2.5 whitespace-nowrap rounded-pill px-3.5 py-2 text-ui transition-colors ${
+                active ? "bg-primary-tint font-semibold text-primary" : "text-muted hover:bg-surface-raised hover:text-ink"
               }`}
             >
-              {item.label}
-              {item.count ? <span className="badge bg-action text-on-action">{item.count}</span> : null}
+              <Icon name={item.icon} />
+              <span className="flex-1">{item.label}</span>
+              {item.count ? (
+                <span className={`rounded-pill px-1.5 text-caption font-semibold ${"bg-critical-tint text-critical-ink"}`}>{item.count}</span>
+              ) : null}
             </Link>
           </li>
         );

@@ -1,4 +1,5 @@
 import { login } from "../actions/session";
+import { Logo } from "@/components/logo";
 import { Field, Flash, type PageQuery } from "@/components/ui";
 
 export default async function LoginPage({ searchParams }: { searchParams: PageQuery }) {
@@ -8,8 +9,8 @@ export default async function LoginPage({ searchParams }: { searchParams: PageQu
     <div className="mx-auto mt-12 w-full max-w-md">
       <div className="card p-8">
         <div className="mb-8 flex items-center gap-3">
-          <span className="grid h-9 w-9 place-items-center rounded-control bg-action font-display text-ui font-semibold text-on-action">OC</span>
-          <span className="font-display text-title font-semibold text-ink">Ops Console</span>
+          <Logo className="h-10 w-10" />
+          <span className="font-display text-title font-semibold text-ink">Southwest Ops Console</span>
         </div>
         <div className="eyebrow">MCI ground stop</div>
         <h1 className="h1 mt-2">Sign in</h1>

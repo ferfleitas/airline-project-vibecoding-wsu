@@ -45,14 +45,14 @@ export function buildMaintenance(ctx: Context): Contribution {
         approver: "maintenance",
         summary: "Choose which aircraft get inspection capacity first.",
         options: [
-          option("p1_first", `Inspect P1 aircraft first${urgent.length ? ` (${urgent.join(", ")})` : ""}`, "Protects the most important rotations.", "Not estimated.", [
+          option("p1_first", `Inspect top-priority aircraft first${urgent.length ? ` (${urgent.join(", ")})` : ""}`, "Protects the most important rotations.", "Not estimated.", [
             check("maintenance_agent", "ok", "Follows deadlines inside each priority group."),
-            check("network_planning_agent", "ok", "Protects P1 rotations."),
+            check("network_planning_agent", "ok", "Protects top-priority rotations."),
             check("crew_scheduling_agent", "unknown", "Ferry crew availability not checked."),
           ]),
           option("deadline_first", "Inspect strictly by earliest deadline", "Lowest risk of missing a deadline.", "Not estimated.", [
             check("maintenance_agent", "ok", "No deadline is passed over."),
-            check("network_planning_agent", "risk", "P1 rotations may wait behind P3 aircraft."),
+            check("network_planning_agent", "risk", "Top-priority rotations may wait behind normal-priority aircraft."),
           ]),
         ],
         assumptions: ["Mechanic availability is not in the sources."],

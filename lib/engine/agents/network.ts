@@ -6,7 +6,7 @@ export function buildNetwork(ctx: Context): Contribution {
   const includeP3 = ctx.params.consolidateP3 === 1;
   const p4 = schedule.flights.filter((f) => f.priority === "P4").length;
   const p3 = schedule.flights.filter((f) => f.priority === "P3").length;
-  const label = includeP3 ? `${p4} P4 and ${p3} P3 flights` : `${p4} P4 flights`;
+  const label = includeP3 ? `${p4} low-priority and ${p3} normal-priority flights` : `${p4} low-priority flights`;
   const tier1 = tiers.tier1.map((t) => t.station);
   const tier1Flights = schedule.flights.filter((f) => tier1.includes(f.destinationCode)).length;
 
@@ -28,7 +28,7 @@ export function buildNetwork(ctx: Context): Contribution {
             check("legal_agent", "unknown", "Passenger obligations to be confirmed."),
             check("safety_agent", "ok", "No operating risk."),
           ]),
-          option("keep", "Keep them and move aircraft from P1 and P2", "No cancellations; needs extra crews.", "Extra crew cost not estimated.", [
+          option("keep", "Keep them and move aircraft from top and high-priority flights", "No cancellations; needs extra crews.", "Extra crew cost not estimated.", [
             check("crew_scheduling_agent", "risk", "Needs extra crews and reserves."),
             check("maintenance_agent", "unknown", "Deadlines of moved aircraft not verified."),
           ]),

@@ -1,6 +1,6 @@
 /** The scenario computed from current settings, merged with what people have done. */
 import { createHash } from "crypto";
-import { defaultAlertSettings, type AlertSettings } from "../engine/alerts";
+import { defaultAlertSettings, recoveryLabel, type AlertSettings } from "../engine/alerts";
 import { getAgent } from "../engine/catalog";
 import { buildScenario } from "../engine/scenario";
 import { resolveSettings, type EngineSettings } from "../engine/settings";
@@ -198,7 +198,7 @@ function drafts(model: Model, actor: Actor): Draft[] {
       priority: "P1",
       departmentId: "maintenance",
       title: `Departure blocked: ${a.aircraftId}`,
-      message: `${a.type}, priority ${a.recoveryPriority}. ${a.blockReason ?? ""}`,
+      message: `${a.type}, ${recoveryLabel(a.recoveryPriority).toLowerCase()}. ${a.blockReason ?? ""}`,
       suggestion: "Inspect, then clear the block once airworthiness is confirmed.",
       link: "/dashboard#aircraft",
       visible: isAdmin(actor) || actor.departmentId === "maintenance",
@@ -224,6 +224,7 @@ export function notificationsFor(model: Model, actor: Actor, now = Date.now()): 
       const limit = model.alerts.ackSeconds[d.priority];
       return {
         ...d,
+        link: isAdmin(actor) && d.link === "/dashboard#aircraft" ? "/admin/flights#aircraft" : d.link,
         raisedAt: raised,
         read: readers.includes(actor.id),
         overdue: limit > 0 && !acknowledged && now - Date.parse(raised) > limit * 1000,

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Icon, type IconName } from "./icons";
 import type { AgentStatus, Severity, Verdict } from "@/lib/engine/types";
 import type { AppStatus } from "@/lib/engine/status";
 import type { DecisionStatus } from "@/lib/server/model";
@@ -73,11 +74,16 @@ export function Panel({ id, title, action, children }: { id?: string; title: str
 
 export function Hero({ eyebrow, title, description, children }: { eyebrow: string; title: string; description?: string; children?: ReactNode }) {
   return (
-    <section className="rounded-banner bg-command p-6 text-on-command md:p-8">
-      <div className="eyebrow !text-on-command/70">{eyebrow}</div>
-      <h1 className="mt-2 font-display text-headline-lg font-semibold md:text-headline-xl">{title}</h1>
-      {description ? <p className="mt-3 max-w-3xl text-ui text-on-command/80">{description}</p> : null}
-      {children ? <div className="no-print mt-5 flex flex-wrap items-center gap-3">{children}</div> : null}
+    <section className="overflow-hidden rounded-card bg-command p-6 text-on-command md:p-8">
+      <div className="relative">
+        <span className="inline-flex items-center gap-1.5 rounded-pill bg-on-command/15 px-2.5 py-0.5 text-caption font-semibold uppercase tracking-wider text-on-command">
+          <Icon name="alert" className="h-3 w-3" /> Disruption mode
+        </span>
+        <div className="eyebrow mt-3 !text-on-command/70">{eyebrow}</div>
+        <h1 className="mt-1 font-display text-headline-lg font-semibold tracking-tight md:text-headline-xl">{title}</h1>
+        {description ? <p className="mt-3 max-w-3xl text-ui text-on-command/80">{description}</p> : null}
+        {children ? <div className="no-print mt-5 flex flex-wrap items-center gap-3">{children}</div> : null}
+      </div>
     </section>
   );
 }
@@ -94,12 +100,47 @@ export function Flash({ query }: { query: { msg?: string; error?: string } }) {
 }
 
 const STAT_TONE = { neutral: "text-ink", critical: "text-critical-ink", caution: "text-caution-ink", success: "text-success" } as const;
+const STAT_BAR = { neutral: "bg-primary", critical: "bg-critical", caution: "bg-caution-ink", success: "bg-success" } as const;
 
-export function Stat({ label, value, tone = "neutral" }: { label: string; value: ReactNode; tone?: keyof typeof STAT_TONE }) {
+export function Stat({
+  label,
+  value,
+  tone = "neutral",
+  icon,
+  hint,
+  progress,
+}: {
+  label: string;
+  value: ReactNode;
+  tone?: keyof typeof STAT_TONE;
+  icon?: IconName;
+  hint?: ReactNode;
+  /** 0 to 1, shown as a bar under the value. */
+  progress?: number;
+}) {
   return (
     <div className="card p-5">
-      <div className="eyebrow">{label}</div>
+      <div className="flex items-start justify-between gap-2">
+        <div className="eyebrow">{label}</div>
+        {icon ? <Icon name={icon} className={`h-5 w-5 ${STAT_TONE[tone]}`} /> : null}
+      </div>
       <div className={`mt-2 font-display text-headline-lg font-semibold ${STAT_TONE[tone]}`}>{value}</div>
+      {hint ? <div className="mt-1 text-caption text-muted">{hint}</div> : null}
+      {progress !== undefined ? (
+        <div className="mt-3 h-1.5 overflow-hidden rounded-pill bg-surface-raised" role="presentation">
+          <div className={`h-full rounded-pill ${STAT_BAR[tone]}`} style={{ width: `${Math.round(Math.min(1, Math.max(0, progress)) * 100)}%` }} />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** Empty state with an icon, used instead of a bare "nothing here" line. */
+export function Empty({ icon = "check", children }: { icon?: IconName; children: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-2 rounded-control bg-surface px-4 py-8 text-center text-ui text-muted">
+      <Icon name={icon} className="h-6 w-6 text-success" />
+      {children}
     </div>
   );
 }

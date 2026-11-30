@@ -3,12 +3,19 @@ import type { DepartmentId, Priority } from "./types";
 
 export const PRIORITIES: Priority[] = ["P0", "P1", "P2", "P3"];
 
+/** Plain names shown to people. The P0 to P3 codes stay in the specification and the stored settings only. */
+export const PRIORITY_LABEL: Record<Priority, string> = { P0: "Emergency", P1: "Urgent", P2: "Important", P3: "For information" };
+
 export const PRIORITY_MEANING: Record<Priority, string> = {
-  P0: "Imminent safety risk or airborne fuel or medical emergency",
-  P1: "Hard block, duty or maintenance expiry, ramp stop, diversion support",
-  P2: "Significant disruption, large reaccommodation, vendor scarcity",
-  P3: "Routine summaries, forecasts and analytics",
+  P0: "Act now: imminent safety risk, or an airborne fuel or medical emergency. Wake someone up.",
+  P1: "Act within minutes: a blocked decision, crew or maintenance time running out, a ramp stop or a diversion.",
+  P2: "Act within the hour: a large disruption, many passengers to rebook or a shortage of vendors.",
+  P3: "No action needed: routine summaries, forecasts and analytics.",
 };
+
+/** Flight and aircraft recovery priority (P1 to P4 in the source data). */
+export const RECOVERY_LABEL: Record<string, string> = { P1: "Top priority", P2: "High priority", P3: "Normal priority", P4: "Low priority" };
+export const recoveryLabel = (code: string) => RECOVERY_LABEL[code] ?? code;
 
 export const ALERT_CHANNELS = [
   { id: "dashboard", label: "Dashboard" },
@@ -33,7 +40,7 @@ export interface DepartmentAlerts {
 }
 
 export interface AlertSettings {
-  /** Seconds a person has to acknowledge. 0 means no acknowledgment needed (P3 only). */
+  /** Seconds a person has to acknowledge. 0 means no acknowledgment needed (For information only). */
   ackSeconds: Record<Priority, number>;
   channels: Record<Priority, string[]>;
   departments: Record<DepartmentId, DepartmentAlerts>;
@@ -60,16 +67,16 @@ export function defaultAlertSettings(): AlertSettings {
 export function validateAlertSettings(next: AlertSettings): string | null {
   const { P0, P1, P2, P3 } = next.ackSeconds;
   if (![P0, P1, P2, P3].every((n) => Number.isInteger(n) && n >= 0)) return "Response times must be whole seconds.";
-  if (P0 < 10 || P0 > 300) return "P0 response time must be between 10 and 300 seconds.";
-  if (P1 < P0 || P2 < P1) return "Response times must not get shorter as priority drops (P0 ≤ P1 ≤ P2).";
-  if (P2 > 86400) return "P2 response time must be at most 24 hours.";
-  if (P3 !== 0 && P3 < P2) return "P3 must be 0 (no acknowledgment) or at least the P2 time.";
+  if (P0 < 10 || P0 > 300) return "Emergency response time must be between 10 and 300 seconds.";
+  if (P1 < P0 || P2 < P1) return "Response times must not get shorter as the level drops (Emergency ≤ Urgent ≤ Important).";
+  if (P2 > 86400) return "Important response time must be at most 24 hours.";
+  if (P3 !== 0 && P3 < P2) return "For information must be 0 (no acknowledgment) or at least the Important time.";
   for (const priority of PRIORITIES) {
     for (const channel of ALERT_CHANNELS) {
       const rule = channelRule(priority, channel.id);
       const on = next.channels[priority].includes(channel.id);
-      if (rule === "required" && !on) return `${priority} must keep the ${channel.label} channel.`;
-      if (rule === "forbidden" && on) return `${priority} cannot use ${channel.label}: use the dashboard, pager and direct voice.`;
+      if (rule === "required" && !on) return `${PRIORITY_LABEL[priority]} must keep the ${channel.label} channel.`;
+      if (rule === "forbidden" && on) return `${PRIORITY_LABEL[priority]} cannot use ${channel.label}: use the dashboard, pager and direct voice.`;
     }
     if (next.channels[priority].some((c) => !ALERT_CHANNELS.some((a) => a.id === c))) return "Unknown channel.";
   }
