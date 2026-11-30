@@ -3,25 +3,33 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export function NavLinks({ items }: { items: { href: string; label: string }[] }) {
+export interface NavItem {
+  href: string;
+  label: string;
+  count?: number;
+}
+
+export function NavLinks({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   return (
-    <nav className="flex flex-wrap items-center gap-1">
+    <ul className="flex gap-1 md:flex-col">
       {items.map((item) => {
-        const active = pathname === item.href;
+        const active = pathname === item.href || (item.href !== "/admin" && pathname.startsWith(`${item.href}/`));
         return (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={active ? "page" : undefined}
-            className={`rounded-control px-3 py-1.5 text-ui transition-colors ${
-              active ? "bg-white/15 font-semibold text-on-command" : "text-on-command/70 hover:bg-white/10 hover:text-on-command"
-            }`}
-          >
-            {item.label}
-          </Link>
+          <li key={item.href}>
+            <Link
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={`flex items-center justify-between gap-2 whitespace-nowrap rounded-control px-3 py-2 text-ui transition-colors ${
+                active ? "bg-white/15 font-semibold text-on-command" : "text-on-command/70 hover:bg-white/10 hover:text-on-command"
+              }`}
+            >
+              {item.label}
+              {item.count ? <span className="badge bg-action text-on-action">{item.count}</span> : null}
+            </Link>
+          </li>
         );
       })}
-    </nav>
+    </ul>
   );
 }

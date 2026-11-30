@@ -1,180 +1,131 @@
-import { agentLabel } from "../engine/agents";
-import { PARAMS } from "../engine/config";
-import type { Role } from "../engine/types";
-import { canSee, type Model } from "./model";
-import type { User } from "./store";
+import { agentName, departmentName, getAgent, AGENTS } from "../engine/catalog";
+import type { DepartmentId } from "../engine/types";
+import type { Model } from "./model";
+import { canSee, canViewAgent, isAdmin } from "./permissions";
+import * as repo from "./repo";
+
+export const STATUS_LABEL = {
+  pending: "Pending",
+  escalated: "Escalated",
+  accepted: "Accepted",
+  rejected: "Rejected",
+  needs_review: "Needs re-review",
+} as const;
+
+const INDICATOR_DEPARTMENTS: DepartmentId[] = ["coo", "operations", "customer", "finance", "network"];
 
 export interface ReportData {
   generatedAt: string;
   scope: string;
   title: string;
   summary: string;
+  agents: { name: string; status: string; notes: string }[];
   problems: { severity: string; title: string; agent: string; status: string; suggestion: string }[];
-  decisions: {
-    title: string;
-    autonomy: string;
-    approver: string;
-    status: string;
-    chosen: string;
-    recommended: string;
-    decidedBy: string;
-    decidedAt: string;
-    comment: string;
-    escalation: string;
-  }[];
-  agentActions: { at: string; agent: string; action: string; reversible: boolean }[];
-  releases: { what: string; by: string; at: string; reason: string }[];
-  activity: { at: string; actor: string; action: string; target: string; detail: string }[];
+  decisions: { title: string; approver: string; status: string; recommended: string; chosen: string; decidedBy: string; comment: string; escalation: string }[];
+  activity: { at: string; agent: string; description: string; held: boolean }[];
+  audit: repo.AuditEntry[];
   indicators: { label: string; value: string }[];
 }
 
-const SEVERITY_LABEL = { critica: "Crítica", alta: "Alta", media: "Media" } as const;
-const ROLE_LABEL: Record<Role, string> = { admin: "Gerente", poo: "POO", maintenance: "Mantenimiento" };
-
-function scopeFor(user: User): string {
-  if (user.role === "admin") return "Completo (gerente)";
-  if (user.role === "poo") return "Operaciones (POO)";
-  return "Mantenimiento";
-}
-
-export function buildReport(model: Model, user: User): ReportData {
-  const role = user.role;
-  const optionLabel = (decisionId: string, optionId: string | null): string => {
-    if (!optionId) return "—";
-    const d = model.decisions.find((x) => x.id === decisionId);
-    return d?.options.find((o) => o.id === optionId)?.label ?? optionId;
-  };
+export function buildReport(model: Model, user: repo.User): ReportData {
+  const agents = AGENTS.filter((a) => canViewAgent(user, a.id)).map((a) => ({
+    name: a.name,
+    status: model.states[a.id].status,
+    notes: model.states[a.id].reasons.join(" "),
+  }));
 
   const decisions = model.decisions
-    .filter((d) => canSee(role, d.visibleTo))
+    .filter((d) => canSee(user, d.visibleTo))
     .map((d) => ({
       title: d.title,
-      autonomy: d.autonomy === "human_decides" ? "Decide el humano" : d.autonomy === "ai_recommends" ? "Recomienda el agente" : "Ejecuta el agente",
-      approver: ROLE_LABEL[d.approverRole],
-      status: d.status,
-      chosen: optionLabel(d.id, d.chosenOptionId),
-      recommended: d.recommendedOptionId ? optionLabel(d.id, d.recommendedOptionId) : "Sin recomendación",
-      decidedBy: d.decidedBy ?? "—",
-      decidedAt: d.decidedAt ?? "—",
-      comment: d.comment ?? "—",
+      approver: departmentName(d.approver),
+      status: STATUS_LABEL[d.status],
+      recommended: d.options.find((o) => o.id === d.recommendedOptionId)?.label ?? "No recommendation",
+      chosen: d.record?.optionLabel ?? "—",
+      decidedBy: d.record ? `${d.record.by} (${d.record.at})` : "—",
+      comment: d.record?.comment || "—",
       escalation: d.escalation ? `${d.escalation.by}: ${d.escalation.reason}` : "—",
     }));
 
   const problems = model.issues
-    .filter((i) => canSee(role, i.visibleTo))
+    .filter((i) => canSee(user, i.visibleTo))
     .map((i) => ({
-      severity: SEVERITY_LABEL[i.severity],
+      severity: i.severity,
       title: i.title,
-      agent: agentLabel(i.agentId),
-      status: i.resolved ? "Resuelto" : "Abierto",
+      agent: agentName(i.agentId),
+      status: i.resolved ? "Resolved" : "Open",
       suggestion: i.suggestion,
     }));
 
-  const agentActions = model.scenario.executed
-    .filter((e) => canSee(role, e.visibleTo))
-    .map((e) => ({ at: e.at, agent: agentLabel(e.agentId), action: e.action, reversible: e.reversible }));
+  const activity = model.scenario.activity
+    .filter((a) => canSee(user, a.visibleTo))
+    .map((a) => ({ at: a.at, agent: getAgent(a.agentId).name, description: a.description, held: a.held }));
 
-  const releases: ReportData["releases"] = [];
-  for (const [key, rel] of Object.entries(model.state.releases)) {
-    const [decisionId, optionId] = key.split(":");
-    const d = model.decisions.find((x) => x.id === decisionId);
-    if (!d || !canSee(role, d.visibleTo)) continue;
-    releases.push({ what: `${d.title} → ${optionLabel(d.id, optionId)}`, by: rel.by, at: rel.at, reason: rel.reason });
-  }
-  for (const [aircraftId, rel] of Object.entries(model.state.aircraftCleared)) {
-    if (role !== "admin" && role !== "maintenance") continue;
-    releases.push({ what: `Despacho de ${aircraftId}`, by: rel.by, at: rel.at, reason: rel.reason });
-  }
-
-  const activity = model.state.log
-    .filter((l) => role === "admin" || l.role === role)
-    .map((l) => ({ at: l.at, actor: l.actor, action: l.action, target: l.target, detail: l.detail }));
-
-  const indicators = role === "maintenance" ? [] : model.scenario.indicators;
-
-  const open = problems.filter((p) => p.status === "Abierto").length;
-  const pending = decisions.filter((d) => d.status === "pendiente" || d.status === "escalada").length;
+  const audit = repo.auditEntries({ departmentId: isAdmin(user) ? undefined : user.departmentId });
+  const open = problems.filter((p) => p.status === "Open").length;
+  const pending = model.decisions.filter((d) => d.pending && canSee(user, d.visibleTo)).length;
 
   return {
     generatedAt: new Date().toISOString(),
-    scope: scopeFor(user),
+    scope: isAdmin(user) ? "All departments" : departmentName(user.departmentId),
     title: model.scenario.title,
-    summary: `${open} problemas abiertos de ${problems.length} visibles. ${pending} decisiones pendientes. Combustible de referencia: ${PARAMS.fuelFlexMinutes} min.`,
+    summary: `${open} open problems of ${problems.length} visible. ${pending} open suggestions.`,
+    agents,
     problems,
     decisions,
-    agentActions,
-    releases,
     activity,
-    indicators,
+    audit,
+    indicators: isAdmin(user) || INDICATOR_DEPARTMENTS.includes(user.departmentId) ? model.scenario.indicators : [],
   };
 }
 
-function cell(text: string): string {
-  return text.replace(/\|/g, "\\|").replace(/\n/g, " ");
+const cell = (text: string) => text.replace(/\|/g, "\\|").replace(/\n/g, " ");
+
+function table(head: string[], rows: string[][]): string[] {
+  if (rows.length === 0) return ["None."];
+  return [`| ${head.join(" | ")} |`, `|${head.map(() => "---").join("|")}|`, ...rows.map((r) => `| ${r.map(cell).join(" | ")} |`)];
 }
 
-export function reportToMarkdown(r: ReportData, user: User): string {
-  const lines: string[] = [];
-  lines.push(`# Reporte: ${r.title}`);
-  lines.push("");
-  lines.push(`- Alcance: ${r.scope}`);
-  lines.push(`- Generado: ${r.generatedAt}`);
-  lines.push(`- Usuario: ${user.name} (${ROLE_LABEL[user.role]})`);
-  lines.push("");
-  lines.push(`## Resumen`);
-  lines.push("");
-  lines.push(r.summary);
-  lines.push("");
-
-  lines.push(`## Problemas`);
-  lines.push("");
-  lines.push("| Severidad | Problema | Agente | Estado | Solución posible |");
-  lines.push("|---|---|---|---|---|");
-  for (const p of r.problems) lines.push(`| ${cell(p.severity)} | ${cell(p.title)} | ${cell(p.agent)} | ${p.status} | ${cell(p.suggestion)} |`);
-  lines.push("");
-
-  lines.push(`## Decisiones`);
-  lines.push("");
+export function reportToMarkdown(r: ReportData, user: repo.User): string {
+  const lines = [
+    `# Report: ${r.title}`,
+    "",
+    `- Scope: ${r.scope}`,
+    `- Generated: ${r.generatedAt}`,
+    `- User: ${user.name} (${departmentName(user.departmentId)})`,
+    "",
+    "## Summary",
+    "",
+    r.summary,
+    "",
+    "## Agents",
+    "",
+    ...table(["Agent", "Status", "Notes"], r.agents.map((a) => [a.name, a.status, a.notes || "—"])),
+    "",
+    "## Problems",
+    "",
+    ...table(["Severity", "Problem", "Agent", "Status", "Possible solution"], r.problems.map((p) => [p.severity, p.title, p.agent, p.status, p.suggestion])),
+    "",
+    "## Suggestions and decisions",
+    "",
+  ];
   for (const d of r.decisions) {
-    lines.push(`### ${d.title}`);
-    lines.push("");
-    lines.push(`- Autonomía: ${d.autonomy}`);
-    lines.push(`- Aprueba: ${d.approver}`);
-    lines.push(`- Estado: ${d.status}`);
-    lines.push(`- Recomendación del agente: ${d.recommended}`);
-    lines.push(`- Opción elegida: ${d.chosen}`);
-    lines.push(`- Decidido por: ${d.decidedBy} ${d.decidedAt !== "—" ? `(${d.decidedAt})` : ""}`);
-    lines.push(`- Comentario: ${d.comment}`);
-    lines.push(`- Escalamiento: ${d.escalation}`);
-    lines.push("");
+    lines.push(
+      `### ${d.title}`,
+      "",
+      `- Approver: ${d.approver}`,
+      `- Status: ${d.status}`,
+      `- Agent recommendation: ${d.recommended}`,
+      `- Chosen option: ${d.chosen}`,
+      `- Decided by: ${d.decidedBy}`,
+      `- Comment: ${d.comment}`,
+      `- Escalation: ${d.escalation}`,
+      "",
+    );
   }
-
-  lines.push(`## Acciones de agentes`);
-  lines.push("");
-  lines.push("| Hora | Agente | Acción | Reversible |");
-  lines.push("|---|---|---|---|");
-  for (const a of r.agentActions) lines.push(`| ${a.at} | ${cell(a.agent)} | ${cell(a.action)} | ${a.reversible ? "Sí" : "No"} |`);
-  lines.push("");
-
-  lines.push(`## Bloqueos liberados y despachos autorizados`);
-  lines.push("");
-  if (r.releases.length === 0) lines.push("Ninguno.");
-  for (const x of r.releases) lines.push(`- ${x.what}: ${x.by} (${x.at}). Motivo: ${x.reason}`);
-  lines.push("");
-
-  if (r.indicators.length > 0) {
-    lines.push(`## Indicadores de red`);
-    lines.push("");
-    for (const i of r.indicators) lines.push(`- ${i.label}: ${i.value}`);
-    lines.push("");
-  }
-
-  lines.push(`## Bitácora`);
-  lines.push("");
-  if (r.activity.length === 0) lines.push("Sin acciones humanas registradas.");
-  for (const a of r.activity) lines.push(`- ${a.at} · ${a.actor}: ${a.action} (${a.target}). ${a.detail}`);
-  lines.push("");
-
-  lines.push("_Datos sintéticos del ejercicio. Los agentes solo recomiendan; las decisiones son humanas._");
+  lines.push("## Agent activity", "", ...table(["Time", "Agent", "Activity", "State"], r.activity.map((a) => [a.at, a.agent, a.description, a.held ? "Held for approval" : "Done"])), "");
+  if (r.indicators.length) lines.push("## Network indicators", "", ...r.indicators.map((i) => `- ${i.label}: ${i.value}`), "");
+  lines.push("## Audit log (latest first)", "", ...table(["Time", "Person", "Action", "Target", "Detail"], r.audit.map((a) => [a.at, a.actor, a.action, a.target, a.detail || "—"])), "");
+  lines.push("_Synthetic exercise data. Agents are simulated and only recommend; people decide._");
   return lines.join("\n");
 }

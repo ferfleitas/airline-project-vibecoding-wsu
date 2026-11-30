@@ -1,66 +1,92 @@
-# Backoffice · Ground stop MCI (A31)
+# Ops Console · department backoffice
 
-Backoffice de decisión para el ejercicio del ground stop en MCI del miércoles 12:20.
-Los agentes leen los datos del ejercicio, calculan opciones y avisos, y **solo recomiendan**. Las decisiones son humanas.
+A backoffice for the MCI ground stop exercise. Each department signs in, sees the status of its agent and connected apps, and accepts, rejects or escalates the agent's suggestions. An administrator controls every agent from one panel.
 
-Los datos son sintéticos (ejercicio de clase). No hay conexión a sistemas reales, ni FAA, ni base de datos externa.
+**Everything is simulated.** The data is synthetic (class exercise). Agents are deterministic code, not AI models. App connections, outages and alert delivery are simulated. No FAA, airline or vendor system is contacted, and no message is sent.
 
-## Ejecutar
+## Run
+
+Needs Node.js 22.13 or newer (the app uses the built-in SQLite).
 
 ```bash
 npm install
 npm run dev        # http://localhost:3847
 ```
 
-Para producción: `npm run build && npm start`.
+Production: `npm run build && npm start`. Checks: `npm test` and `npm run typecheck`.
 
-## Roles y cuentas de demostración
+Node prints `ExperimentalWarning: SQLite is an experimental feature`. This is expected.
 
-| Rol | Usuario | Contraseña | Ve |
-|---|---|---|---|
-| Gerente (admin) | `gerente` | `gerente123` | Todo: problemas, decisiones, avisos, aviones, indicadores, reporte, reinicio |
-| POO | `poo` | `poo123` | Su agente, sugerencias, avisos y problemas de operaciones, reporte |
-| Mantenimiento | `mantenimiento` | `mant123` | Aviones y bloqueos de despacho, avisos de mantenimiento, reporte |
+## Demo accounts
 
-El inicio de sesión no muestra contraseñas: las cuentas están aquí, en el README.
+The password is `<username>-demo-1`, for example `crew-demo-1`.
 
-Cada vista muestra el aviso del problema, la posible solución que propone el agente y la verificación de cada agente por opción.
+| Username | Department | Level |
+|---|---|---|
+| `admin` | COO / Admin | Administrator |
+| `operations`, `crew`, `maintenance`, `safety`, `legal`, `customer` | Same name | Manager |
+| `finance`, `weather`, `logistics`, `network`, `comms` | Same name | Manager |
+| `viewer` | Operations | Viewer (read-only) |
 
-## Quién decide qué
+## Pages
 
-Según `disruption_agent_system_v2.json` (autonomy_tiers):
+| Page | Who | What |
+|---|---|---|
+| `/dashboard` | Departments | Agent status, connected apps, suggestions waiting, problems |
+| `/suggestions` | Everyone | Inbox; open one to accept an option, reject or escalate |
+| `/status` | Departments | What the agent may do, its apps and recent activity |
+| `/alerts` | Everyone | Alerts by priority (P0–P3), acknowledgment, overdue |
+| `/report` | Everyone | Department report, downloadable as Markdown |
+| `/settings` | Everyone | Light, dark or device theme; password |
+| `/admin` | Admin | Control center: all agents connected to the orchestrator |
+| `/admin/agents` | Admin | Per agent: power, thresholds, autonomy, channels, connections, restore defaults |
+| `/admin/connections` | Admin | Every app and its status |
+| `/admin/alerts` | Admin | Response times, channels, recipients, backup contacts |
+| `/admin/users` | Admin | Users, departments, levels, permissions |
+| `/admin/audit` | Admin | Append-only audit log with filters |
 
-- **Decide el gerente** (`human_decides`): A31 en vuelo (mantener, continuar o desviar), déficit de hoteles, consolidación de vuelos P4.
-- **Recomienda el agente, aprueba el POO** (`ai_recommends`): reacomodación de pasajeros de A31, reserva de tripulación. El POO puede escalar al gerente.
-- **Ejecuta el agente** (`ai_executes`): ordenar pasajeros, retener habitaciones, marcar y bloquear aviones con vencimiento del 10/06. Quedan en la bitácora.
-- **Bloqueos duros** (combustible, jornada, mantenimiento): solo el gerente libera un bloqueo de opción, con motivo escrito. El mantenimiento libera el despacho de sus aviones tras inspección.
+An administrator can let managers configure their own department's agent (**Users and access → Permissions**).
 
-La página `/agentes` describe las capacidades concretas de cada agente.
+## Rules
 
-## Diseño
+- **Who decides.** Each suggestion belongs to one department. Setting an action to "Person decides" moves it to the COO. Administrators can decide anything.
+- **Escalation.** Once escalated, only an administrator can decide.
+- **Hard blocks.** An option that fails a safety, legal, crew, maintenance or fuel check is blocked. Only an administrator releases it, with a written reason. The release stops applying if the block changes.
+- **Re-review.** If settings or inputs change after an approval, the suggestion shows "Needs re-review".
+- **Agent health.** A failed or disabled app takes its agent offline; old data makes it degraded. Offline hard-block agents block the options they check. Stale safety data blocks too. With the orchestrator offline, nothing is ranked.
+- **Locks.** Autonomy can only be made stricter than the spec; external actions need a person; regulatory values and priority order are not editable.
 
-La interfaz sigue el design system de `docs/DESIGN.md` (Southwest Ops Console). Los tokens de color, tipografía y radios están en `tailwind.config.ts`; las clases semánticas (`card`, `btn-action`, `badge`, `field`) en `app/globals.css`.
+## Try it
 
-## Estructura
+1. Sign in as `crew`, open the reserve suggestion and escalate it. You can no longer accept it.
+2. Sign in as `admin` and accept the A31 suggestion. Then change **Agents → Operations / Dispatch → A31 fuel flexibility** (a reason is required). The suggestion asks for re-review.
+3. In **Agents → Crew**, turn on **Simulate an agent outage**. Options that depend on crew duty are blocked.
+4. **Control center → Restart scenario** clears decisions and acknowledgments. Settings, users and the audit log stay.
+
+## Structure
 
 ```
-app/                    páginas (login, gerente, poo, mantenimiento, agentes, reporte) y server actions
-components/             UI, tarjeta de decisión, avisos, tabla de problemas
-lib/engine/             agentes, capacidades, parámetros y motor del escenario
-lib/server/             persistencia JSON, contraseñas (scrypt), sesión, modelo, reporte
-data/seed/              datos fuente importados (A31, libro de trabajo, cronograma, tiers, keynote)
-disruption_agent_system_v2.json   especificación de agentes (fuente de verdad)
-regulatory_rules_v1.json          reglas regulatorias (pendiente de integrar en el motor)
+app/                  pages, server actions, report download
+components/           shared interface parts
+lib/engine/           agent catalog, settings and locks, one module per agent, orchestration (pure code)
+lib/server/           SQLite, permissions, sessions, business rules, report
+tests/                engine, locks, permissions, sessions, audit log
+data/seed/            imported source data
+disruption_agent_system_v2.json   agent specification (source of truth)
+regulatory_rules_v1.json          regulatory rules (not yet evaluated by the engine)
 ```
 
-El estado (decisiones, sesiones, avisos leídos, bitácora) se guarda en `data/runtime/backoffice-state.json` y no se versiona. Para reiniciar el ejercicio, usa **Reiniciar escenario** en la vista del gerente.
+Data is stored in `data/runtime/backoffice.sqlite` (not versioned). Deleting it, with the app stopped, resets users, settings and history. The older `backoffice-state.json` is no longer read.
 
-## Supuestos del ejercicio
+## Assumptions
 
-Los valores marcados como supuesto están en `lib/engine/config.ts` y no están en las fuentes: tiempos de vuelo a alternos, espera antes de ejecutar, tiempo en tierra y umbrales de riesgo. Los conflictos entre fuentes sobre A31 (ubicación, carga, jornada, combustible, tipo de avión, prioridad) se muestran sin resolver; el motor usa el valor más conservador.
+Values that are not in the source files (flight times to alternates, hold and ground times, risk margins) are marked "Assumption" in the agent settings. Conflicting source data about A31 is shown unresolved.
 
-## Limitaciones
+## Limitations
 
-- Autenticación de demostración: contraseñas en el README y sin límite de intentos. No usar en producción.
-- Sin protección CSRF más allá de `sameSite=lax`.
-- Los agentes de legal, logística de aeropuerto, planificación de red y comunicaciones están especificados, no construidos.
+- Demo authentication: known passwords. Change them before sharing the app, which listens on the local network. Not for production.
+- Sign-in locks for 15 minutes after 5 failures per username, so someone on the network could lock an account on purpose.
+- Legal reports "Unknown" because the engine does not evaluate the regulatory rules yet.
+- The Weather agent publishes events and has no suggestions, as the spec requires.
+- In-flight and ground operations subagents are listed as planned.
+- An agent's time budget and channels are recorded and shown, but nothing is timed or sent.

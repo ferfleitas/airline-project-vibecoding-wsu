@@ -3,6 +3,90 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --canvas: 255 255 255;
+    --surface: 243 245 251;
+    --surface-raised: 233 237 248;
+    --hairline: 217 221 234;
+    --ink: 11 18 48;
+    --body: 29 31 43;
+    --muted: 90 96 122;
+    --faint: 138 144 168;
+    --primary: 48 76 178;
+    --primary-pressed: 15 50 154;
+    --primary-tint: 238 241 248;
+    --on-primary: 255 255 255;
+    --action: 255 191 39;
+    --action-pressed: 240 163 10;
+    --on-action: 17 27 64;
+    --command: 17 27 64;
+    --on-command: 245 247 255;
+    --critical: 229 39 61;
+    --critical-ink: 181 18 42;
+    --critical-tint: 253 233 236;
+    --success: 10 122 31;
+    --success-tint: 231 245 234;
+    --caution-ink: 122 82 0;
+    --caution-tint: 255 246 224;
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --canvas: 20 26 46;
+    --surface: 11 16 32;
+    --surface-raised: 34 43 71;
+    --hairline: 46 56 90;
+    --ink: 238 241 255;
+    --body: 213 218 238;
+    --muted: 158 166 200;
+    --faint: 111 119 158;
+    --primary: 147 166 255;
+    --primary-pressed: 186 198 255;
+    --primary-tint: 33 44 89;
+    --on-primary: 11 18 48;
+    --action: 255 191 39;
+    --action-pressed: 240 163 10;
+    --on-action: 17 27 64;
+    --command: 26 36 80;
+    --on-command: 245 247 255;
+    --critical: 209 31 53;
+    --critical-ink: 255 147 161;
+    --critical-tint: 63 23 34;
+    --success: 99 216 124;
+    --success-tint: 17 51 29;
+    --caution-ink: 255 208 107;
+    --caution-tint: 57 44 12;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="system"] {
+      --canvas: 20 26 46;
+      --surface: 11 16 32;
+      --surface-raised: 34 43 71;
+      --hairline: 46 56 90;
+      --ink: 238 241 255;
+      --body: 213 218 238;
+      --muted: 158 166 200;
+      --faint: 111 119 158;
+      --primary: 147 166 255;
+      --primary-pressed: 186 198 255;
+      --primary-tint: 33 44 89;
+      --on-primary: 11 18 48;
+      --action: 255 191 39;
+      --action-pressed: 240 163 10;
+      --on-action: 17 27 64;
+      --command: 26 36 80;
+      --on-command: 245 247 255;
+      --critical: 209 31 53;
+      --critical-ink: 255 147 161;
+      --critical-tint: 63 23 34;
+      --success: 99 216 124;
+      --success-tint: 17 51 29;
+      --caution-ink: 255 208 107;
+      --caution-tint: 57 44 12;
+      color-scheme: dark;
+    }
+  }
+
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -55,7 +139,7 @@
     @apply btn border border-hairline bg-canvas text-ink hover:bg-surface-raised;
   }
   .btn-danger {
-    @apply btn bg-critical text-white hover:bg-critical-ink;
+    @apply btn bg-critical text-white hover:brightness-90;
   }
   .btn-ghost {
     @apply btn text-primary hover:bg-primary-tint;
@@ -66,6 +150,20 @@
     @apply inline-flex items-center gap-1 whitespace-nowrap rounded-pill px-2.5 py-0.5 text-caption font-medium;
   }
 
+  /* Tables */
+  .data-table {
+    @apply w-full text-left;
+  }
+  .data-table th {
+    @apply border-b border-hairline pb-3 pr-4 text-caption font-medium text-muted;
+  }
+  .data-table td {
+    @apply border-b border-hairline py-3 pr-4 align-top text-caption text-body;
+  }
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
   /* Forms */
   .field {
     @apply w-full rounded-control border border-hairline bg-canvas px-3 py-2 text-ui text-ink outline-none transition-colors placeholder:text-faint focus:border-primary focus:ring-2 focus:ring-primary/20;
@@ -73,6 +171,34 @@
 }
 
 @media print {
+  :root,
+  :root[data-theme] {
+    --canvas: 255 255 255;
+    --surface: 243 245 251;
+    --surface-raised: 233 237 248;
+    --hairline: 217 221 234;
+    --ink: 11 18 48;
+    --body: 29 31 43;
+    --muted: 90 96 122;
+    --faint: 138 144 168;
+    --primary: 48 76 178;
+    --primary-pressed: 15 50 154;
+    --primary-tint: 238 241 248;
+    --on-primary: 255 255 255;
+    --action: 255 191 39;
+    --action-pressed: 240 163 10;
+    --on-action: 17 27 64;
+    --command: 17 27 64;
+    --on-command: 245 247 255;
+    --critical: 229 39 61;
+    --critical-ink: 181 18 42;
+    --critical-tint: 253 233 236;
+    --success: 10 122 31;
+    --success-tint: 231 245 234;
+    --caution-ink: 122 82 0;
+    --caution-tint: 255 246 224;
+    color-scheme: light;
+  }
   header,
   .no-print {
     display: none !important;

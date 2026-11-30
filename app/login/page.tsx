@@ -1,37 +1,37 @@
-import { login } from "../actions";
-import { Flash, PageHeader } from "@/components/ui";
+import { login } from "../actions/session";
+import { Field, Flash, type PageQuery } from "@/components/ui";
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
-  const { msg } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: PageQuery }) {
+  const query = await searchParams;
 
   return (
-    <div className="mx-auto mt-16 w-full max-w-md">
+    <div className="mx-auto mt-12 w-full max-w-md">
       <div className="card p-8">
         <div className="mb-8 flex items-center gap-3">
           <span className="grid h-9 w-9 place-items-center rounded-control bg-action font-display text-ui font-semibold text-on-action">OC</span>
           <span className="font-display text-title font-semibold text-ink">Ops Console</span>
         </div>
-        <PageHeader eyebrow="Ground stop · MCI" title="Ingresar" description="Decisiones, avisos y reportes del ejercicio." />
+        <div className="eyebrow">MCI ground stop</div>
+        <h1 className="h1 mt-2">Sign in</h1>
+        <p className="lede mt-2">Suggestions, agent status and alerts for your department.</p>
 
         <div className="mt-6">
-          <Flash msg={msg} />
+          <Flash query={query} />
         </div>
 
         <form action={login} className="mt-6 space-y-4">
-          <label className="block">
-            <span className="mb-1.5 block text-ui font-medium text-ink">Usuario</span>
+          <Field label="Username">
             <input name="username" required autoComplete="username" className="field" />
-          </label>
-          <label className="block">
-            <span className="mb-1.5 block text-ui font-medium text-ink">Contraseña</span>
+          </Field>
+          <Field label="Password">
             <input name="password" type="password" required autoComplete="current-password" className="field" />
-          </label>
+          </Field>
           <button type="submit" className="btn-primary h-11 w-full">
-            Entrar
+            Sign in
           </button>
         </form>
       </div>
-      <p className="mt-4 text-center text-caption text-muted">Datos sintéticos del ejercicio. Sin conexión a sistemas reales.</p>
+      <p className="mt-4 text-center text-caption text-muted">Synthetic exercise data. No connection to real systems.</p>
     </div>
   );
 }

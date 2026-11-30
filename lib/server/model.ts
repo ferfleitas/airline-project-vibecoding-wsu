@@ -1,169 +1,233 @@
+/** The scenario computed from current settings, merged with what people have done. */
+import { createHash } from "crypto";
+import { defaultAlertSettings, type AlertSettings } from "../engine/alerts";
+import { getAgent } from "../engine/catalog";
 import { buildScenario } from "../engine/scenario";
-import type { Decision, Issue, Option, Role, Scenario, Severity } from "../engine/types";
-import { readState, type DecisionStatus, type ReleaseRecord, type State, type User } from "./store";
+import { resolveSettings, type EngineSettings } from "../engine/settings";
+import { agentStates, type AgentStates } from "../engine/status";
+import type { AircraftFlag, Decision, DepartmentId, Issue, Option, Priority, Scenario, Severity } from "../engine/types";
+import { canSee, defaultMatrix, isAdmin, type Actor, type PermissionMatrix } from "./permissions";
+import * as repo from "./repo";
+
+export type DecisionStatus = "pending" | "escalated" | "accepted" | "rejected" | "needs_review";
 
 export interface OptionView extends Option {
   /** Still blocked after any human release. */
   effectiveBlocked: boolean;
-  release: ReleaseRecord | null;
+  release: repo.Stamp | null;
 }
 
 export interface DecisionView extends Omit<Decision, "options"> {
   options: OptionView[];
   status: DecisionStatus;
-  /** Decision is open for its approver (includes escalated). */
+  /** Open for someone to decide. */
   pending: boolean;
-  chosenOptionId: string | null;
-  decidedBy: string | null;
-  decidedAt: string | null;
-  comment: string | null;
-  escalation: { by: string; at: string; reason: string } | null;
+  fingerprint: string;
+  record: repo.DecisionRecord | null;
+  escalation: repo.Stamp | null;
 }
 
 export interface IssueView extends Issue {
   resolved: boolean;
 }
 
-export interface AircraftView {
-  aircraftId: string;
-  type: string;
-  deadline: string;
-  recoveryPriority: string;
-  blocked: boolean;
-  cleared: ReleaseRecord | null;
-}
-
-export interface Notification {
-  id: string;
-  severity: Severity;
-  title: string;
-  message: string;
-  suggestion: string;
-  link: string;
-  read: boolean;
+export interface AircraftView extends AircraftFlag {
+  cleared: repo.Stamp | null;
 }
 
 export interface Model {
+  settings: EngineSettings;
+  overrides: ReturnType<typeof repo.allSettings>;
+  states: AgentStates;
+  alerts: AlertSettings;
+  permissions: PermissionMatrix;
+  startedAt: string;
   scenario: Scenario;
-  state: State;
   decisions: DecisionView[];
   issues: IssueView[];
   aircraft: AircraftView[];
 }
 
+export function hash(value: unknown): string {
+  return createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 16);
+}
+
+/** Changes whenever something a person approved against changes (rules G18, G19). */
+export function fingerprint(d: Decision): string {
+  return hash([
+    d.autonomy,
+    d.approver,
+    d.recommendedOptionId,
+    d.options.map((o) => [o.id, o.label, o.description, o.cost, o.fuelMarginMin, o.blocked, o.blockReason, o.checks.map((c) => [c.agentId, c.verdict, c.note])]),
+  ]);
+}
+
+/** A release only holds while the block it answered stays the same. */
+export function blockSignature(o: Option): string {
+  return hash([o.blockedBy, o.blockReason]);
+}
+
 export function loadModel(): Model {
-  const state = readState();
-  const scenario = buildScenario();
+  const overrides = repo.allSettings();
+  const values = Object.fromEntries(Object.entries(overrides).map(([key, entry]) => [key, entry.value]));
+  const settings = resolveSettings(values);
+  const scenario = buildScenario(settings);
+  const records = repo.decisionRecords();
+  const escalated = repo.escalations();
+  const released = repo.releases();
+  const cleared = repo.clearances();
 
   const decisions: DecisionView[] = scenario.decisions.map((d) => {
-    const rec = state.decisions[d.id] ?? null;
-    const esc = state.escalations[d.id] ?? null;
-    const status: DecisionStatus = rec ? rec.status : esc ? "escalada" : "pendiente";
+    const record = records.get(d.id) ?? null;
+    const escalation = escalated.get(d.id) ?? null;
+    const print = fingerprint(d);
+    let status: DecisionStatus = escalation ? "escalated" : "pending";
+    if (record) status = record.status === "accepted" && record.fingerprint !== print ? "needs_review" : record.status;
     const options: OptionView[] = d.options.map((o) => {
-      const release = state.releases[`${d.id}:${o.id}`] ?? null;
+      const stamp = released.get(`${d.id}:${o.id}`);
+      const release = o.blocked && stamp && stamp.signature === blockSignature(o) ? stamp : null;
       return { ...o, release, effectiveBlocked: o.blocked && !release };
     });
     return {
       ...d,
       options,
       status,
-      pending: status === "pendiente" || status === "escalada",
-      chosenOptionId: rec?.optionId ?? null,
-      decidedBy: rec?.by ?? null,
-      decidedAt: rec?.at ?? null,
-      comment: rec?.comment ?? null,
-      escalation: esc,
+      pending: status !== "accepted" && status !== "rejected",
+      fingerprint: print,
+      record,
+      escalation,
     };
   });
 
   const byId = new Map(decisions.map((d) => [d.id, d]));
   const issues: IssueView[] = scenario.issues.map((i) => {
-    const dec = i.decisionId ? byId.get(i.decisionId) : undefined;
-    return { ...i, resolved: dec ? !dec.pending : false };
+    const linked = i.decisionId ? byId.get(i.decisionId) : undefined;
+    return { ...i, resolved: linked ? !linked.pending : false };
   });
 
   const aircraft: AircraftView[] = scenario.aircraft.map((a) => {
-    const cleared = state.aircraftCleared[a.aircraftId] ?? null;
-    return { ...a, cleared, blocked: a.blocked && !cleared };
+    const stamp = cleared.get(a.aircraftId);
+    const valid = a.blocked && stamp && stamp.signature === hash(a.blockReason) ? stamp : null;
+    return { ...a, cleared: valid, blocked: a.blocked && !valid };
   });
 
-  return { scenario, state, decisions, issues, aircraft };
+  return {
+    settings,
+    overrides,
+    states: agentStates(settings),
+    alerts: (values["alerts"] as AlertSettings | undefined) ?? defaultAlertSettings(),
+    permissions: (values["permissions"] as PermissionMatrix | undefined) ?? defaultMatrix(),
+    startedAt: String(values["scenario.startedAt"] ?? new Date().toISOString()),
+    scenario,
+    decisions,
+    issues,
+    aircraft,
+  };
 }
 
-export function canSee(role: Role, visibleTo: Role[]): boolean {
-  return role === "admin" || visibleTo.includes(role);
+export interface Notification {
+  id: string;
+  severity: Severity;
+  priority: Priority;
+  /** Department that must respond. */
+  departmentId: DepartmentId;
+  title: string;
+  message: string;
+  suggestion: string;
+  link: string;
+  read: boolean;
+  raisedAt: string;
+  /** Nobody responsible acknowledged it within the response time. */
+  overdue: boolean;
 }
 
-/** Admin (gerente) can decide any open decision. Others only their own approver role. */
-export function canDecide(user: User, decision: DecisionView): boolean {
-  if (!decision.pending) return false;
-  return user.role === "admin" || user.role === decision.approverRole;
+type Draft = Omit<Notification, "read" | "overdue" | "raisedAt"> & { visible: boolean };
+
+/** For agent status alerts, the clock starts when the setting changed. */
+function raisedAt(model: Model, id: string): string {
+  const match = id.match(/^issue:iss-agent-(.+)$/);
+  if (!match) return model.startedAt;
+  const times = Object.entries(model.overrides)
+    .filter(([key]) => key === `agent:${match[1]}` || key.startsWith(`app:${match[1]}.`))
+    .map(([, entry]) => entry.updatedAt);
+  return [model.startedAt, ...times].sort().at(-1)!;
 }
 
-export function canRelease(user: User): boolean {
-  return user.role === "admin";
-}
-
-export function canEscalate(user: User, decision: DecisionView): boolean {
-  return (
-    user.role === "poo" &&
-    decision.pending &&
-    decision.approverRole === "poo" &&
-    decision.autonomy !== "human_decides" &&
-    !decision.escalation
-  );
-}
-
-export function notificationsFor(model: Model, user: User): Notification[] {
-  const read = new Set(model.state.readNotifications[user.id] ?? []);
-  const out: Notification[] = [];
-
+function drafts(model: Model, actor: Actor): Draft[] {
+  const out: Draft[] = [];
   for (const issue of model.issues) {
-    if (user.role !== "admin" && !issue.notifyRoles.includes(user.role)) continue;
-    const id = `issue:${issue.id}`;
+    if (issue.resolved) continue;
     out.push({
-      id,
+      id: `issue:${issue.id}`,
       severity: issue.severity,
+      priority: issue.priority,
+      departmentId: getAgent(issue.agentId).departmentId,
       title: issue.title,
       message: issue.detail,
       suggestion: issue.suggestion,
-      link: issue.decisionId ? `#${issue.decisionId}` : "#problemas",
-      read: read.has(id),
+      link: issue.decisionId && model.decisions.some((d) => d.id === issue.decisionId && canSee(actor, d.visibleTo))
+        ? `/suggestions/${issue.decisionId}`
+        : "/alerts",
+      visible: canSee(actor, issue.visibleTo),
     });
   }
-
   for (const d of model.decisions) {
     if (!d.pending) continue;
-    if (d.approverRole !== user.role && user.role !== "admin") continue;
-    const id = `decision:${d.id}`;
+    const owner: DepartmentId = d.escalation ? "coo" : d.approver;
+    const human = d.autonomy === "human_decides";
     out.push({
-      id,
-      severity: d.autonomy === "human_decides" ? "critica" : "alta",
-      title: `Decisión pendiente: ${d.title}`,
+      // A new id after a change, so a stale acknowledgment does not hide the review.
+      id: d.status === "needs_review" ? `review:${d.id}:${d.fingerprint}` : `decision:${d.id}:${d.status}`,
+      severity: human ? "critical" : "high",
+      priority: human ? "P1" : "P2",
+      departmentId: owner,
+      title: `${d.status === "needs_review" ? "Needs re-review" : d.escalation ? "Escalated" : "Waiting for a decision"}: ${d.title}`,
       message: d.summary,
       suggestion: d.recommendedOptionId
-        ? `Recomendación: ${d.options.find((o) => o.id === d.recommendedOptionId)?.label ?? ""}`
-        : "Sin recomendación: decisión humana.",
-      link: `#${d.id}`,
-      read: read.has(id),
+        ? `Recommended: ${d.options.find((o) => o.id === d.recommendedOptionId)?.label ?? ""}`
+        : "No recommendation: a person chooses.",
+      link: `/suggestions/${d.id}`,
+      visible: isAdmin(actor) || actor.departmentId === owner,
     });
   }
-
-  if (user.role === "maintenance" || user.role === "admin") {
-    for (const a of model.aircraft) {
-      if (!a.blocked) continue;
-      const id = `aircraft:${a.aircraftId}`;
-      out.push({
-        id,
-        severity: "critica",
-        title: `Bloqueo de despacho: ${a.aircraftId}`,
-        message: `${a.type}, vencimiento de mantenimiento ${a.deadline}, prioridad ${a.recoveryPriority}.`,
-        suggestion: "Inspección y liberación del bloqueo tras confirmar la aeronavegabilidad.",
-        link: "#aviones",
-        read: read.has(id),
-      });
-    }
+  for (const a of model.aircraft) {
+    if (!a.blocked) continue;
+    out.push({
+      id: `aircraft:${a.aircraftId}:${hash(a.blockReason)}`,
+      severity: "critical",
+      priority: "P1",
+      departmentId: "maintenance",
+      title: `Departure blocked: ${a.aircraftId}`,
+      message: `${a.type}, priority ${a.recoveryPriority}. ${a.blockReason ?? ""}`,
+      suggestion: "Inspect, then clear the block once airworthiness is confirmed.",
+      link: "/dashboard#aircraft",
+      visible: isAdmin(actor) || actor.departmentId === "maintenance",
+    });
   }
-
   return out;
+}
+
+export function notificationsFor(model: Model, actor: Actor, now = Date.now()): Notification[] {
+  const reads = repo.allReads();
+  const users = new Map(repo.listUsers().map((u) => [u.id, u]));
+  const order = { P0: 0, P1: 1, P2: 2, P3: 3 };
+
+  return drafts(model, actor)
+    .filter((d) => d.visible)
+    .map(({ visible: _visible, ...d }) => {
+      const readers = reads.filter((r) => r.notificationId === d.id).map((r) => r.userId);
+      const acknowledged = readers.some((id) => {
+        const u = users.get(id);
+        return u && u.level !== "viewer" && (u.level === "admin" || u.departmentId === d.departmentId);
+      });
+      const raised = raisedAt(model, d.id);
+      const limit = model.alerts.ackSeconds[d.priority];
+      return {
+        ...d,
+        raisedAt: raised,
+        read: readers.includes(actor.id),
+        overdue: limit > 0 && !acknowledged && now - Date.parse(raised) > limit * 1000,
+      };
+    })
+    .sort((a, b) => Number(a.read) - Number(b.read) || order[a.priority] - order[b.priority]);
 }

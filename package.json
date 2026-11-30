@@ -1,11 +1,13 @@
 {
-  "name": "a31-ground-stop",
+  "name": "ops-console",
   "private": true,
   "scripts": {
     "dev": "next dev -H 0.0.0.0 -p 3847",
     "build": "next build",
     "start": "next start -H 0.0.0.0 -p 3847",
-    "import-seed": "python3 scripts/import_seed.py"
+    "import-seed": "python3 scripts/import_seed.py",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "next": "^15.5.4",
@@ -19,6 +21,10 @@
     "autoprefixer": "^10.4.21",
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }

@@ -156,3 +156,24 @@ spacing:
 # Southwest Ops Console Design System (v2.0)
 
 Apple restraint and surgical precision applied to Southwest OCC brand identity.
+
+## Themes
+
+The app ships light and dark themes. Colour values live as CSS variables in `app/globals.css` (`R G B` channels, so Tailwind opacity classes work); `tailwind.config.ts` only lists the token names. Users choose light, dark or "match my device" in **My settings**. Printing always uses the light theme.
+
+| Token | Light | Dark |
+|---|---|---|
+| canvas | #FFFFFF | #141A2E |
+| surface | #F3F5FB | #0B1020 |
+| surface-raised | #E9EDF8 | #222B47 |
+| hairline | #D9DDEA | #2E385A |
+| ink | #0B1230 | #EEF1FF |
+| body | #1D1F2B | #D5DAEE |
+| muted | #5A607A | #9EA6C8 |
+| primary | #304CB2 | #93A6FF |
+| command | #111B40 | #1A2450 |
+| critical | #E5273D | #D11F35 |
+| success | #0A7A1F | #63D87C |
+| caution-ink | #7A5200 | #FFD06B |
+
+The yellow `action` colour is the same in both themes.

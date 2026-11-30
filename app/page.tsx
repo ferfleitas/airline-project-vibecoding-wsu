@@ -3,5 +3,5 @@ import { getCurrentUser, homeFor } from "@/lib/server/auth";
 
 export default async function Home() {
   const user = await getCurrentUser();
-  redirect(user ? homeFor(user.role) : "/login");
+  redirect(user ? homeFor(user) : "/login");
 }
