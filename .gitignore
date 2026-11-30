@@ -4,3 +4,6 @@ node_modules
 .DS_Store
 data/runtime/*.sqlite
 data/runtime/*.sqlite-*
+data/runtime/backoffice-state.json
+data/runtime/*.tmp
+*.tsbuildinfo
