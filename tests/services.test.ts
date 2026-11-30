@@ -157,13 +157,13 @@ describe("users and sessions", () => {
 
   it("locks sign-in after repeated failures; a password reset unlocks it", () => {
     for (let i = 0; i < 5; i++) login("crew", "wrong");
-    expect(login("crew", "crew-demo-1").ok).toBe(false);
+    expect(login("crew", "1234").ok).toBe(false);
     resetPassword(user("admin"), user("crew").id, "another-password");
     expect(login("crew", "another-password").ok).toBe(true);
   });
 
   it("expires sessions", () => {
-    const { token } = login("crew", "crew-demo-1");
+    const { token } = login("crew", "1234");
     expect(userForToken(token!, Date.now() + 9 * 3_600_000)).toBeNull();
   });
 
@@ -176,7 +176,7 @@ describe("users and sessions", () => {
 
 describe("audit log", () => {
   it("cannot be edited or deleted", () => {
-    login("crew", "crew-demo-1");
+    login("crew", "1234");
     expect(() => db().exec("DELETE FROM audit_log")).toThrow(/append-only/);
     expect(() => db().exec("UPDATE audit_log SET actor = 'x'")).toThrow(/append-only/);
   });

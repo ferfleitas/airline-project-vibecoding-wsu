@@ -19,7 +19,7 @@ Node prints `ExperimentalWarning: SQLite is an experimental feature`. This is ex
 
 ## Demo accounts
 
-The password is `<username>-demo-1`, for example `crew-demo-1`.
+Every account uses the password `1234`.
 
 | Username | Department | Level |
 |---|---|---|

@@ -3,7 +3,9 @@ import type { DepartmentId } from "../engine/types";
 import type { Level } from "./permissions";
 import { hashPassword } from "./password";
 
-/** Demo accounts. The password is `<username>-demo-1`. Classroom use only. */
+export const DEMO_PASSWORD = "1234";
+
+/** Demo accounts. Every account uses the password `1234`. Classroom use only. */
 export const DEMO_USERS: { username: string; name: string; title: string; departmentId: DepartmentId; level: Level }[] = [
   { username: "admin", name: "Laura Mendez", title: "COO / Operations duty executive", departmentId: "coo", level: "admin" },
   { username: "operations", name: "Alex Morgan", title: "OCC duty manager", departmentId: "operations", level: "manager" },
@@ -28,7 +30,7 @@ export function seed(connection: DatabaseSync): void {
     "INSERT INTO users (id, username, name, title, department_id, level, password_hash) VALUES (?, ?, ?, ?, ?, ?, ?)",
   );
   for (const u of DEMO_USERS) {
-    insert.run(`u-${u.username}`, u.username, u.name, u.title, u.departmentId, u.level, hashPassword(`${u.username}-demo-1`));
+    insert.run(`u-${u.username}`, u.username, u.name, u.title, u.departmentId, u.level, hashPassword(DEMO_PASSWORD));
   }
   const now = new Date().toISOString();
   connection
