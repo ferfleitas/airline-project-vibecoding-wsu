@@ -2,7 +2,8 @@ import Link from "next/link";
 import { resetScenario } from "../actions/suggestions";
 import { ConflictsTable } from "@/components/conflicts-table";
 import { Icon, type IconName } from "@/components/icons";
-import { Empty, Flash, Stat, Tag, type PageQuery } from "@/components/ui";
+import { DecisionList } from "@/components/decision-list";
+import { Flash, type PageQuery } from "@/components/ui";
 import { AGENTS, agentName } from "@/lib/engine/catalog";
 import { flightBoard } from "@/lib/engine/flights";
 import { requireAdmin } from "@/lib/server/auth";
@@ -58,35 +59,9 @@ export default async function AdminPage({ searchParams }: { searchParams: PageQu
           Needs you now
         </h2>
         <p className="mt-1 text-ui text-muted">Decisions only you can make: escalated by a department, owned by the COO, or needing a second look.</p>
-        {needsYou.length === 0 ? (
-          <div className="mt-4">
-            <Empty>Nothing needs you right now.</Empty>
-          </div>
-        ) : (
-          <ul className="mt-4 space-y-3">
-            {needsYou.map((d) => {
-              const pick = d.options.find((o) => o.id === d.recommendedOptionId);
-              return (
-                <li key={d.id} className="card flex flex-wrap items-center justify-between gap-4 p-5">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-title text-ink">{d.title}</span>
-                      {d.status === "needs_review" ? <Tag tone="critical">Look again</Tag> : d.escalation ? <Tag tone="primary">Escalated</Tag> : null}
-                    </div>
-                    <p className="mt-1 text-caption text-muted">{d.subject}</p>
-                    <p className="mt-2 text-ui text-body">
-                      {agentName(d.agentId)} suggests: <span className="font-semibold text-ink">{pick?.label ?? "no recommendation yet"}</span>
-                    </p>
-                    {d.deadline ? <p className="mt-1 text-caption font-semibold text-caution-ink">{d.deadline}</p> : null}
-                  </div>
-                  <Link href={`/suggestions/${d.id}`} className="btn-primary">
-                    Review
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        <div className="mt-4">
+          <DecisionList decisions={needsYou} empty="Nothing needs you right now." />
+        </div>
         <Link href="/suggestions" className="mt-3 inline-block text-ui font-medium text-primary">
           All {model.decisions.filter((d) => d.pending).length} open approvals
         </Link>
