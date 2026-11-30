@@ -1,6 +1,6 @@
 # Ops Console: an agentic AI backoffice for airline disruptions
 
-**A multi-agent decision desk for a severe-storm ground stop at Kansas City (MCI).** Twelve department agents watch their own data, flag problems and propose options. An orchestrator ranks those options under a fixed priority order: safety, then legality, then vulnerable passengers, then the network, then cost. People make every decision.
+**A multi-agent decision desk for a severe-storm ground stop at Kansas City (MCI).** Eleven department agents watch their own data, flag problems and propose options. An orchestrator ranks those options under a fixed priority order: safety, then legality, then vulnerable passengers, then the network, then cost. People make every decision.
 
 > **Class exercise. Everything is simulated.** The data is synthetic. The agents are deterministic TypeScript, not language models. App connections, outages and alerts are simulated. No FAA, airline or vendor system is contacted, and no message is sent.
 
@@ -42,7 +42,7 @@ AI is used where it helps most: collecting data, checking rules and ranking opti
 
 ## Features
 
-- **Twelve department agents plus an orchestrator.** Operations, Crew Scheduling, Maintenance, Safety, Legal, Customer Service, Finance, Weather/ATC, Airport Logistics, Network Planning, Communications and the COO's orchestrator. They are defined in [`disruption_agent_system_v2.json`](disruption_agent_system_v2.json).
+- **Eleven department agents plus an orchestrator (12 agents in all).** Operations, Crew Scheduling, Maintenance, Safety, Legal, Customer Service, Finance, Weather/ATC, Airport Logistics, Network Planning, Communications and the COO's orchestrator. They are defined in [`disruption_agent_system_v2.json`](disruption_agent_system_v2.json).
 - **Decision inbox.** Accept an option, reject it or escalate it. Each option shows the tradeoffs, the hard blocks and the agents it affects.
 - **Fixed priority order.** Safety > Legality > Vulnerable passengers > Network recovery > Cost.
 - **Alerts with priorities P0 to P3.** Acknowledgment deadlines, overdue tracking and backup contacts.

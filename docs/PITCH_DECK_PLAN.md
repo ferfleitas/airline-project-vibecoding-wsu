@@ -2,7 +2,7 @@
 
 An 11-slide deck that presents the problem, the central idea, how the solution helps, the tools and the process. It uses the same look as the PDF incident report (`lib/server/report-pdf.ts`).
 
-Deck link (created, still empty): https://claude.ai/artifact/V1ZayDWH5RhXiWkZKka6sf
+Deck link (filled, 11 slides with speaker notes): https://claude.ai/artifact/V1ZayDWH5RhXiWkZKka6sf
 
 ## Look (taken from the PDF report)
 
@@ -33,7 +33,7 @@ Deck link (created, still empty): https://claude.ai/artifact/V1ZayDWH5RhXiWkZKka
    - Location: airborne from DEN on the keynote card, at MCI in the workbook.
    - Fuel: about 55 minutes on the keynote card, 62% in the workbook.
 6. **Central idea (blue slide).** "Agents recommend. People decide."
-7. **How it works.** The flow runs: data sources → 12 department agents → hard-block check (Safety, Legal, Maintenance, Crew) → the orchestrator ranks the options (Safety > Legality > Vulnerable passengers > Network > Cost) → a person accepts, rejects or escalates → audit log and PDF report.
+7. **How it works.** The flow runs: data sources → 11 department agents → hard-block check (Safety, Legal, Maintenance, Crew) → the orchestrator ranks the options (Safety > Legality > Vulnerable passengers > Network > Cost) → a person accepts, rejects or escalates → audit log and PDF report.
 8. **How it helps.** A before/after table:
    - Facts by phone → agents report with confidence.
    - Conflicts hidden → conflicts shown side by side.
@@ -49,7 +49,7 @@ Deck link (created, still empty): https://claude.ai/artifact/V1ZayDWH5RhXiWkZKka
     4. Import the data.
     5. Build in small steps through pull requests.
     6. Verify with tests and in the running app.
-11. **Where it stands.** 12 agents plus the orchestrator, about 47 automated tests and 13 pages. Next steps: the hub-down scenario (Wednesday 18:00) and evaluating the regulatory rules in the engine. End with Questions.
+11. **Where it stands.** 12 agents (11 departments plus the orchestrator), 47 automated tests and 13 pages. Next steps: the hub-down scenario (Wednesday 18:00) and evaluating the regulatory rules in the engine. End with Questions.
 
 ## Rules
 
