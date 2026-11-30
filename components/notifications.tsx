@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { acknowledge } from "@/app/actions/suggestions";
-import { ALERT_CHANNELS, type AlertSettings } from "@/lib/engine/alerts";
+import { ALERT_CHANNELS, PRIORITY_LABEL, type AlertSettings } from "@/lib/engine/alerts";
 import { departmentName } from "@/lib/engine/catalog";
 import type { Notification } from "@/lib/server/model";
 import { SeverityBadge, Tag } from "./ui";
@@ -29,7 +29,7 @@ export function NotificationList({ items, alerts, back, limit }: { items: Notifi
         {items.slice(0, limit ?? items.length).map((n) => (
           <li key={n.id} className={`rounded-control border p-4 ${n.overdue ? "border-critical/50" : "border-hairline"} ${n.read ? "bg-surface opacity-70" : "bg-canvas"}`}>
             <div className="flex flex-wrap items-center gap-2">
-              <Tag tone={n.priority === "P0" || n.priority === "P1" ? "critical" : "neutral"}>{n.priority}</Tag>
+              <Tag tone={n.priority === "P0" || n.priority === "P1" ? "critical" : "neutral"}>{PRIORITY_LABEL[n.priority]}</Tag>
               <SeverityBadge value={n.severity} />
               <span className="text-ui font-semibold text-ink">{n.title}</span>
               {n.overdue ? <Tag tone="critical">Overdue</Tag> : null}

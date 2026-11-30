@@ -1,5 +1,6 @@
 import { clearAircraft } from "@/app/actions/suggestions";
 import type { Model } from "@/lib/server/model";
+import { recoveryLabel } from "@/lib/engine/alerts";
 import { canClearAircraft, type Actor } from "@/lib/server/permissions";
 import { Panel, Tag, when } from "./ui";
 
@@ -13,7 +14,7 @@ export function AircraftPanel({ model, user, back }: { model: Model; user: Actor
           <div key={a.aircraftId} className="rounded-control border border-hairline p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-caption text-body">
-                <span className="text-ui font-semibold text-ink">{a.aircraftId}</span> · {a.type} · deadline {a.deadline} · priority {a.recoveryPriority}
+                <span className="text-ui font-semibold text-ink">{a.aircraftId}</span> · {a.type} · deadline {a.deadline} · {recoveryLabel(a.recoveryPriority).toLowerCase()}
               </div>
               {a.blocked ? <Tag tone="critical">Departure blocked</Tag> : a.cleared ? <Tag tone="success">Cleared by {a.cleared.by}</Tag> : null}
             </div>

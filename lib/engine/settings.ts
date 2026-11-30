@@ -74,7 +74,7 @@ export const PARAM_DEFS: ParamDef[] = [
   param("hotelHoldRooms", "customer_service_agent", "Preventive hotel hold", "Rooms proposed for a preventive hold for A31.", "rooms", [0, 60, 1], 4, "source"),
   param("spendAlertThreshold", "finance_agent", "Spend alert threshold", "Finance raises a suggestion when estimated hotel exposure passes this amount.", "$", [1000, 1000000, 1000], 100000, "policy"),
   param("maxHotelMiles", "airport_logistics_agent", "Hotel distance limit", "Hotels farther than this from MCI are left out of the shuttle request.", "miles", [1, 40, 1], 10, "policy"),
-  param("consolidateP3", "network_planning_agent", "Include P3 flights", "1 also lists P3 flights as consolidation candidates after P4. 0 lists only P4.", "", [0, 1, 1], 0, "policy"),
+  param("consolidateP3", "network_planning_agent", "Include normal-priority flights", "1 also lists normal-priority flights as consolidation candidates after low-priority ones. 0 lists only low-priority.", "", [0, 1, 1], 0, "policy"),
   param("messageUpdateMinutes", "communications_agent", "Next update promised after", "Interval written into customer message drafts.", "min", [15, 180, 5], 30, "policy"),
 ];
 

@@ -30,7 +30,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     operate = [
       isAdmin(user) ? { href: "/admin", label: "Overview", icon: "overview" } : { href: "/dashboard", label: "Overview", icon: "overview" },
       { href: "/suggestions", label: "Approvals", icon: "inbox", count: waiting },
-      ...(isAdmin(user) ? [{ href: "/admin/agents", label: "Agents", icon: "agents" } as NavItem] : [{ href: "/status", label: "Agents and apps", icon: "agents" } as NavItem]),
+      ...(isAdmin(user) ? [{ href: "/admin/flights", label: "Flights", icon: "plane" } as NavItem, { href: "/admin/agents", label: "Agents", icon: "agents" } as NavItem] : [{ href: "/status", label: "Agents and apps", icon: "agents" } as NavItem]),
       { href: "/alerts", label: "Alerts", icon: "bell", count: unread },
       { href: "/report", label: "Report", icon: "report" },
     ];

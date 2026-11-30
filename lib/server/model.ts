@@ -224,6 +224,7 @@ export function notificationsFor(model: Model, actor: Actor, now = Date.now()): 
       const limit = model.alerts.ackSeconds[d.priority];
       return {
         ...d,
+        link: isAdmin(actor) && d.link === "/dashboard#aircraft" ? "/admin/flights#aircraft" : d.link,
         raisedAt: raised,
         read: readers.includes(actor.id),
         overdue: limit > 0 && !acknowledged && now - Date.parse(raised) > limit * 1000,
