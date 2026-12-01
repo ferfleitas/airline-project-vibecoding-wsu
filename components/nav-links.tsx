@@ -9,6 +9,8 @@ export interface NavItem {
   label: string;
   icon: IconName;
   count?: number;
+  /** What the count means, for screen readers and the tooltip. */
+  countLabel?: string;
 }
 
 export function NavLinks({ items }: { items: NavItem[] }) {
@@ -22,14 +24,17 @@ export function NavLinks({ items }: { items: NavItem[] }) {
             <Link
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`flex items-center gap-2.5 whitespace-nowrap rounded-pill px-3.5 py-2 text-ui transition-colors ${
+              className={`flex items-center gap-2.5 whitespace-nowrap rounded-control px-3 py-2 text-ui transition-colors ${
                 active ? "bg-primary-tint font-semibold text-primary" : "text-muted hover:bg-surface-raised hover:text-ink"
               }`}
             >
               <Icon name={item.icon} />
               <span className="flex-1">{item.label}</span>
               {item.count ? (
-                <span className={`rounded-pill px-1.5 text-caption font-semibold ${"bg-critical-tint text-critical-ink"}`}>{item.count}</span>
+                <span className="relative rounded-pill bg-surface-raised px-2 text-caption font-semibold text-ink" title={`${item.count} ${item.countLabel ?? ""}`}>
+                  {item.count}
+                  <span className="sr-only"> {item.countLabel}</span>
+                </span>
               ) : null}
             </Link>
           </li>

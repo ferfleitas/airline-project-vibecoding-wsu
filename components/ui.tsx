@@ -3,6 +3,8 @@ import { Icon, type IconName } from "./icons";
 import type { AgentStatus, Severity, Verdict } from "@/lib/engine/types";
 import type { AppStatus } from "@/lib/engine/status";
 import type { DecisionStatus } from "@/lib/server/model";
+import { PRIORITY_LABEL } from "@/lib/engine/alerts";
+import type { Priority } from "@/lib/engine/types";
 
 export type Tone = "neutral" | "primary" | "critical" | "success" | "caution";
 
@@ -14,43 +16,79 @@ const TONES: Record<Tone, string> = {
   caution: "bg-caution-tint text-caution-ink",
 };
 
-export function Tag({ children, tone = "neutral" }: { children: ReactNode; tone?: Tone }) {
-  return <span className={`badge ${TONES[tone]}`}>{children}</span>;
+export function Tag({ children, tone = "neutral", icon }: { children: ReactNode; tone?: Tone; icon?: IconName }) {
+  return (
+    <span className={`badge ${TONES[tone]}`}>
+      {icon ? <Icon name={icon} className="h-3 w-3" /> : null}
+      {children}
+    </span>
+  );
 }
 
-function badge<K extends string>(map: Record<K, [string, Tone]>) {
+function badge<K extends string>(map: Record<K, [string, Tone, IconName?]>) {
   return function Badge({ value }: { value: K }) {
-    const [label, tone] = map[value];
-    return <Tag tone={tone}>{label}</Tag>;
+    const [label, tone, icon] = map[value];
+    return (
+      <Tag tone={tone} icon={icon}>
+        {label}
+      </Tag>
+    );
   };
 }
 
 export const SeverityBadge = badge<Severity>({
-  critical: ["Critical", "critical"],
-  high: ["High", "caution"],
-  medium: ["Medium", "primary"],
+  critical: ["Critical", "critical", "alert"],
+  high: ["High", "caution", "alert"],
+  medium: ["Medium", "primary", "info"],
 });
 
-export const VerdictBadge = badge<Verdict>({
-  ok: ["OK", "success"],
-  risk: ["Risk", "caution"],
-  not_viable: ["Not viable", "critical"],
-  unknown: ["Unknown", "neutral"],
-});
+const LEVEL: Record<Priority, { icon: IconName; style: string }> = {
+  P0: { icon: "blocked", style: "border-critical bg-critical text-white" },
+  P1: { icon: "alert", style: "border-caution-ink/30 bg-caution-tint text-caution-ink" },
+  P2: { icon: "clock", style: "border-primary/30 bg-primary-tint text-primary" },
+  P3: { icon: "info", style: "border-hairline bg-surface-raised text-body" },
+};
+
+export function LevelBadge({ priority }: { priority: Priority }) {
+  return (
+    <span className={`badge border ${LEVEL[priority].style}`}>
+      <Icon name={LEVEL[priority].icon} className="h-3 w-3" />
+      {PRIORITY_LABEL[priority]}
+    </span>
+  );
+}
+
+/** The four verdicts. Unknown is grey and dashed, so it can never be read as OK. */
+export const VERDICT: Record<Verdict, { label: string; icon: IconName; style: string }> = {
+  ok: { label: "OK", icon: "check", style: "border-success/30 bg-success-tint text-success" },
+  risk: { label: "Risk", icon: "alert", style: "border-caution-ink/30 bg-caution-tint text-caution-ink" },
+  unknown: { label: "Unknown", icon: "question", style: "border-dashed border-muted/60 bg-surface-raised text-body" },
+  not_viable: { label: "Not viable", icon: "blocked", style: "border-critical/40 bg-critical-tint text-critical-ink" },
+};
+
+export function VerdictBadge({ value }: { value: Verdict }) {
+  const v = VERDICT[value];
+  return (
+    <span className={`badge border ${v.style}`}>
+      <Icon name={v.icon} className="h-3 w-3" />
+      {v.label}
+    </span>
+  );
+}
 
 export const StatusBadge = badge<DecisionStatus>({
-  pending: ["Pending", "caution"],
-  escalated: ["Escalated", "primary"],
-  accepted: ["Accepted", "success"],
-  rejected: ["Rejected", "neutral"],
-  needs_review: ["Needs re-review", "critical"],
+  pending: ["Open", "caution", "clock"],
+  escalated: ["Escalated", "primary", "arrowUp"],
+  accepted: ["Accepted", "success", "check"],
+  rejected: ["Rejected", "neutral", "x"],
+  needs_review: ["Needs re-review", "critical", "history"],
 });
 
 export const AgentStatusBadge = badge<AgentStatus>({
-  online: ["● Online", "success"],
-  degraded: ["▲ Degraded", "caution"],
-  offline: ["■ Offline", "critical"],
-  disabled: ["○ Disabled", "neutral"],
+  online: ["Online", "success", "check"],
+  degraded: ["Degraded", "caution", "alert"],
+  offline: ["Offline", "critical", "blocked"],
+  disabled: ["Disabled", "neutral", "minus"],
 });
 
 export const AppStatusBadge = badge<AppStatus>({
@@ -72,19 +110,15 @@ export function Panel({ id, title, action, children }: { id?: string; title: str
   );
 }
 
+/** Page header: quiet, so the content below carries the attention. */
 export function Hero({ eyebrow, title, description, children }: { eyebrow: string; title: string; description?: string; children?: ReactNode }) {
   return (
-    <section className="overflow-hidden rounded-card bg-command p-6 text-on-command md:p-8">
-      <div className="relative">
-        <span className="inline-flex items-center gap-1.5 rounded-pill bg-on-command/15 px-2.5 py-0.5 text-caption font-semibold uppercase tracking-wider text-on-command">
-          <Icon name="alert" className="h-3 w-3" /> Disruption mode
-        </span>
-        <div className="eyebrow mt-3 !text-on-command/70">{eyebrow}</div>
-        <h1 className="mt-1 font-display text-headline-lg font-semibold tracking-tight md:text-headline-xl">{title}</h1>
-        {description ? <p className="mt-3 max-w-3xl text-ui text-on-command/80">{description}</p> : null}
-        {children ? <div className="no-print mt-5 flex flex-wrap items-center gap-3">{children}</div> : null}
-      </div>
-    </section>
+    <header>
+      <div className="eyebrow">{eyebrow}</div>
+      <h1 className="h1 mt-1">{title}</h1>
+      {description ? <p className="mt-2 max-w-2xl text-ui text-muted">{description}</p> : null}
+      {children ? <div className="no-print mt-4 flex flex-wrap items-center gap-3">{children}</div> : null}
+    </header>
   );
 }
 

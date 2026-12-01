@@ -1,5 +1,5 @@
 ---
-name: Southwest Ops Console (Apple Discipline)
+name: Ops Console
 colors:
   canvas: '#FFFFFF'
   surface: '#F3F5FB'
@@ -153,9 +153,16 @@ spacing:
   space-xl: 1.75rem
 ---
 
-# Southwest Ops Console Design System (v2.0)
+# Ops Console design system (v3.0)
 
-Apple restraint and surgical precision applied to Southwest OCC brand identity.
+Version 3 keeps the colours and makes the screens quieter:
+
+- Neutral identity: "Ops Console", no airline name or logo.
+- Cards 12px and controls 8px radius. Buttons are not pills; badges are.
+- Page headers are plain text. No dark banners.
+- Every state has an icon and a word. Unknown is grey with a dashed border and never looks like OK.
+- One primary button per view, for the step that matters. Closing a decision asks for confirmation.
+- Show what needs this person first; fold the rest.
 
 ## Themes
 

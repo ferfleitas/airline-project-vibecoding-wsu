@@ -30,11 +30,11 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
       <Hero eyebrow="Operations" title="Flight board" description={`Every flight in today's schedule as it stood at ${model.scenario.clock}, when the ground stop began. Arrival times are estimates: the source data has departures only.`} />
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by state">
-        <Link href={href()} aria-current={!status ? "page" : undefined} className={!status ? "btn-primary h-8 px-3" : "btn-secondary h-8 px-3"}>
+        <Link href={href()} aria-current={!status ? "page" : undefined} className={!status ? "btn-primary" : "btn-secondary"}>
           All {all.length}
         </Link>
         {ORDER.map((s) => (
-          <Link key={s} href={href(s)} aria-current={status === s ? "page" : undefined} className={status === s ? "btn-primary h-8 px-3" : "btn-secondary h-8 px-3"}>
+          <Link key={s} href={href(s)} aria-current={status === s ? "page" : undefined} className={status === s ? "btn-primary" : "btn-secondary"}>
             {s === "blocked" ? "Maintenance block" : FLIGHT_STATUS_LABEL[s]} {counts[s]}
           </Link>
         ))}
@@ -45,8 +45,8 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
         action={
           <form className="flex items-center gap-2">
             {status ? <input type="hidden" name="status" value={status} /> : null}
-            <input name="q" defaultValue={q} placeholder="Search flight, aircraft, city, crew" aria-label="Search flights" className="field h-8 w-64 rounded-pill py-0" />
-            <button type="submit" className="btn-secondary h-8 px-3">
+            <input name="q" defaultValue={q} placeholder="Search flight, aircraft, city, crew" aria-label="Search flights" className="field h-8 w-64 py-0" />
+            <button type="submit" className="btn-secondary">
               Search
             </button>
           </form>

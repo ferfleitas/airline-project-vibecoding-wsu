@@ -35,7 +35,7 @@ export function AgentSummary({ agent, model, user }: { agent: AgentInfo; model: 
           <AgentStatusBadge value={state.status} />
           {agent.hardBlock ? <Tag tone="critical">Can block</Tag> : null}
           {canConfigureAgent(user, model.permissions, agent.id) ? (
-            <Link href={`/admin/agents/${agent.id}`} className="btn-secondary h-8 px-3">
+            <Link href={`/admin/agents/${agent.id}`} className="btn-secondary">
               Configure
             </Link>
           ) : null}

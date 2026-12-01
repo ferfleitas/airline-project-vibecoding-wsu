@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ConflictsTable } from "@/components/conflicts-table";
 import { DecisionCard } from "@/components/decision-card";
-import { Flash, Panel, type PageQuery } from "@/components/ui";
+import { Flash, type PageQuery } from "@/components/ui";
 import { requireUser } from "@/lib/server/auth";
 import { loadModel } from "@/lib/server/model";
 import { canSee } from "@/lib/server/permissions";
@@ -18,15 +17,10 @@ export default async function SuggestionPage({ params, searchParams }: { params:
   return (
     <>
       <Link href="/suggestions" className="text-ui font-medium text-primary hover:text-primary-pressed">
-        ← All suggestions
+        ← All decisions
       </Link>
       <Flash query={query} />
-      <DecisionCard decision={decision} user={user} permissions={model.permissions} />
-      {decision.id === "dec-a31-airborne" ? (
-        <Panel title="A31: data that conflicts between sources">
-          <ConflictsTable conflicts={model.scenario.conflicts} />
-        </Panel>
-      ) : null}
+      <DecisionCard decision={decision} user={user} model={model} conflicts={decision.id === "dec-a31-airborne" ? model.scenario.conflicts : []} />
     </>
   );
 }
