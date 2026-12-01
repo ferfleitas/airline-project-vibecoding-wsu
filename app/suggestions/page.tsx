@@ -4,7 +4,7 @@ import { Flash, Hero, Panel } from "@/components/ui";
 import { DEPARTMENTS, agentName, isDepartmentId } from "@/lib/engine/catalog";
 import { requireUser } from "@/lib/server/auth";
 import { loadModel } from "@/lib/server/model";
-import { canSee, isAdmin } from "@/lib/server/permissions";
+import { canSee, isAdmin, suggestionActions } from "@/lib/server/permissions";
 
 const VIEWS = [
   { id: "open", label: "Open" },
@@ -16,6 +16,7 @@ export default async function SuggestionsPage({ searchParams }: { searchParams: 
   const user = await requireUser();
   const query = await searchParams;
   const model = loadModel();
+  const actions = suggestionActions(user, model.permissions);
   const view = VIEWS.find((v) => v.id === query.view)?.id ?? "open";
   const q = (query.q ?? "").trim().toLowerCase();
   const department = query.department && isDepartmentId(query.department) ? query.department : "";
@@ -29,7 +30,7 @@ export default async function SuggestionsPage({ searchParams }: { searchParams: 
   return (
     <>
       <Flash query={query} />
-      <Hero eyebrow="Decisions" title="Approvals" description="Agents prepare the options. Open a suggestion to accept, reject or escalate it." />
+      <Hero eyebrow="Decisions" title="Approvals" description={`Agents prepare the options. ${actions ? `Open a suggestion to ${actions} it.` : "Your account can read suggestions but not decide them."}`} />
       <Panel
         title={`${rows.length} suggestion${rows.length === 1 ? "" : "s"}${q ? ` for “${q}”` : ""}`}
         action={

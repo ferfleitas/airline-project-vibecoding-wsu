@@ -80,6 +80,15 @@ export function canEscalate(actor: Actor, matrix: PermissionMatrix, d: DecisionA
   );
 }
 
+/** What this person may do with a pending suggestion of their department, as words. null when read-only. */
+export function suggestionActions(actor: Actor, matrix: PermissionMatrix): string | null {
+  if (isAdmin(actor)) return "accept or reject";
+  const decides = has(actor, matrix, "suggestions.decide");
+  const escalates = has(actor, matrix, "suggestions.escalate");
+  if (decides) return escalates ? "accept, reject or escalate" : "accept or reject";
+  return escalates ? "escalate" : null;
+}
+
 export const canReleaseBlock = (actor: Actor): boolean => isAdmin(actor);
 
 export function canClearAircraft(actor: Actor, matrix: PermissionMatrix): boolean {

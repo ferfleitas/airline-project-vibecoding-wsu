@@ -60,6 +60,35 @@ function OptionRow({ option, recommended, selectable }: { option: OptionView; re
   );
 }
 
+/** Why the confidence is what it is: the missing checks and known risks of the recommended option. */
+function Gaps({ option, open }: { option: OptionView; open: boolean }) {
+  const groups = [
+    { title: "What we don't know", checks: option.checks.filter((c) => c.verdict === "unknown") },
+    { title: "Known risks", checks: option.checks.filter((c) => c.verdict === "risk") },
+  ].filter((g) => g.checks.length);
+  if (groups.length === 0) return null;
+  return (
+    <details open={open} className="mt-4 rounded-control border border-hairline p-4">
+      <summary className="cursor-pointer text-ui font-semibold text-ink">Check before relying on this recommendation</summary>
+      {groups.map((g) => (
+        <div key={g.title} className="mt-3">
+          <div className="eyebrow">
+            {g.title} ({g.checks.length})
+          </div>
+          <ul className="mt-2 space-y-1.5 text-caption text-body">
+            {g.checks.map((c) => (
+              <li key={c.agentId}>
+                <span className="font-semibold text-ink">{agentName(c.agentId)}:</span> {c.note}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <p className="mt-3 text-caption text-muted">Confidence starts at 0.85 and loses 0.10 for each unknown check and 0.05 for each risk and each stale source. It stays between 0.30 and 0.95.</p>
+    </details>
+  );
+}
+
 export function DecisionCard({ decision, user, permissions }: { decision: DecisionView; user: Actor; permissions: PermissionMatrix }) {
   const open = canDecide(user, permissions, decision);
   const escalatable = canEscalate(user, permissions, decision);
@@ -102,14 +131,21 @@ export function DecisionCard({ decision, user, permissions }: { decision: Decisi
         <div className="panel-tint">
           <div className="eyebrow">Recommendation from {agentName(decision.agentId)}</div>
           <div className="mt-2 text-ui font-semibold text-ink">{recommended ? recommended.label : "No recommendation"}</div>
-          {recommended ? <div className="mt-1 text-caption text-muted">Confidence {decision.confidence.toFixed(2)}</div> : null}
+          {recommended ? (
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-caption text-muted">
+              Confidence {decision.confidence.toFixed(2)}
+              {decision.lowConfidence ? <Tag tone="caution">Low: verify first</Tag> : null}
+            </div>
+          ) : null}
         </div>
         <div className="panel-tint">
           <div className="eyebrow">Possible solution</div>
           <div className="mt-2 text-caption text-body">{recommended ? recommended.description : "Choose an option after reading each agent's checks."}</div>
-          {decision.deadline ? <div className="mt-2 text-caption font-semibold text-ink">{decision.deadline}</div> : null}
+          {decision.deadline ? <div className={`mt-2 text-caption font-semibold ${decision.deadlinePassed ? "text-critical-ink" : "text-ink"}`}>{decision.deadline}</div> : null}
         </div>
       </div>
+
+      {recommended && decision.pending ? <Gaps option={recommended} open={decision.lowConfidence} /> : null}
 
       {decision.assumptions.length ? (
         <details className="mt-4">

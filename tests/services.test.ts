@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { closeDb, db } from "../lib/server/db";
 import { loadModel, notificationsFor } from "../lib/server/model";
-import { defaultMatrix } from "../lib/server/permissions";
+import { defaultMatrix, suggestionActions } from "../lib/server/permissions";
 import * as repo from "../lib/server/repo";
 import { buildReport } from "../lib/server/report";
 import { restoreAgent, saveAgent, saveApp, saveParams, savePermissions } from "../lib/server/services/settings";
@@ -17,6 +17,27 @@ function act(who: string, id: string, mode: string, optionId?: string) {
 }
 
 beforeEach(() => closeDb()); // a fresh in-memory database for every test
+
+describe("what the pages tell people", () => {
+  it("names only the actions an account has", () => {
+    const matrix = defaultMatrix();
+    expect(suggestionActions(user("viewer"), matrix)).toBeNull();
+    expect(suggestionActions(user("crew"), matrix)).toBe("accept, reject or escalate");
+    expect(suggestionActions(user("crew"), { ...matrix, manager: ["suggestions.escalate"] })).toBe("escalate");
+    expect(suggestionActions(user("admin"), matrix)).toBe("accept or reject");
+  });
+
+  it("says when the A31 decision time has passed, without asking for a re-review", () => {
+    const start = Date.now();
+    repo.setSetting("scenario.startedAt", new Date(start).toISOString(), "test");
+    const a31 = (minutes: number) => loadModel(start + minutes * 60_000).decisions.find((d) => d.id === "dec-a31-airborne")!;
+    expect(a31(22).deadlinePassed).toBe(false);
+    expect(a31(22).deadline).toMatch(/^Decide before about 12:43/);
+    expect(a31(23).deadlinePassed).toBe(true);
+    expect(a31(23).deadline).toMatch(/12:43 decision time has passed/);
+    expect(a31(23).fingerprint).toBe(a31(0).fingerprint);
+  });
+});
 
 describe("suggestions", () => {
   it("lets only the deciding department accept", () => {

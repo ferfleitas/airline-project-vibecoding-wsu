@@ -21,7 +21,12 @@ export function DecisionList({ decisions, empty }: { decisions: DecisionView[]; 
               <p className="mt-2 text-ui text-body">
                 {agentName(d.agentId)} suggests: <span className="font-semibold text-ink">{pick?.label ?? "no recommendation yet"}</span>
               </p>
-              {d.deadline ? <p className="mt-1 text-caption font-semibold text-caution-ink">{d.deadline}</p> : null}
+              {d.lowConfidence ? (
+                <p className="mt-1">
+                  <Tag tone="caution">Low confidence {d.confidence.toFixed(2)}: verify first</Tag>
+                </p>
+              ) : null}
+              {d.deadline ? <p className={`mt-1 text-caption font-semibold ${d.deadlinePassed ? "text-critical-ink" : "text-caution-ink"}`}>{d.deadline}</p> : null}
             </div>
             <Link href={`/suggestions/${d.id}`} className="btn-primary">
               Review

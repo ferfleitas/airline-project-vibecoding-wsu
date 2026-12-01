@@ -2,6 +2,7 @@
 import { createHash } from "crypto";
 import { defaultAlertSettings, recoveryLabel, type AlertSettings } from "../engine/alerts";
 import { getAgent } from "../engine/catalog";
+import { clockAfter } from "../engine/context";
 import { buildScenario } from "../engine/scenario";
 import { resolveSettings, type EngineSettings } from "../engine/settings";
 import { agentStates, type AgentStates } from "../engine/status";
@@ -25,6 +26,8 @@ export interface DecisionView extends Omit<Decision, "options"> {
   fingerprint: string;
   record: repo.DecisionRecord | null;
   escalation: repo.Stamp | null;
+  /** Still open although the scenario clock is past the deadline. */
+  deadlinePassed: boolean;
 }
 
 export interface IssueView extends Issue {
@@ -67,7 +70,7 @@ export function blockSignature(o: Option): string {
   return hash([o.blockedBy, o.blockReason]);
 }
 
-export function loadModel(): Model {
+export function loadModel(now = Date.now()): Model {
   const overrides = repo.allSettings();
   const values = Object.fromEntries(Object.entries(overrides).map(([key, entry]) => [key, entry.value]));
   const settings = resolveSettings(values);
@@ -76,6 +79,7 @@ export function loadModel(): Model {
   const escalated = repo.escalations();
   const released = repo.releases();
   const cleared = repo.clearances();
+  const startedAt = String(values["scenario.startedAt"] ?? new Date(now).toISOString());
 
   const decisions: DecisionView[] = scenario.decisions.map((d) => {
     const record = records.get(d.id) ?? null;
@@ -88,11 +92,17 @@ export function loadModel(): Model {
       const release = o.blocked && stamp && stamp.signature === blockSignature(o) ? stamp : null;
       return { ...o, release, effectiveBlocked: o.blocked && !release };
     });
+    const pending = status !== "accepted" && status !== "rejected";
+    const deadlinePassed = pending && d.deadlineMinutes !== null && now - Date.parse(startedAt) >= d.deadlineMinutes * 60_000;
     return {
       ...d,
+      deadline: deadlinePassed
+        ? `The ${clockAfter(d.deadlineMinutes!)} decision time has passed. Fuel margins shown are the 12:20 reading: check actual fuel with the dispatcher now.`
+        : d.deadline,
+      deadlinePassed,
       options,
       status,
-      pending: status !== "accepted" && status !== "rejected",
+      pending,
       fingerprint: print,
       record,
       escalation,
@@ -117,7 +127,7 @@ export function loadModel(): Model {
     states: agentStates(settings),
     alerts: (values["alerts"] as AlertSettings | undefined) ?? defaultAlertSettings(),
     permissions: (values["permissions"] as PermissionMatrix | undefined) ?? defaultMatrix(),
-    startedAt: String(values["scenario.startedAt"] ?? new Date().toISOString()),
+    startedAt,
     scenario,
     decisions,
     issues,
@@ -197,7 +207,7 @@ function drafts(model: Model, actor: Actor): Draft[] {
       severity: "critical",
       priority: "P1",
       departmentId: "maintenance",
-      title: `Departure blocked: ${a.aircraftId}`,
+      title: `Next departure blocked: ${a.aircraftId}`,
       message: `${a.type}, ${recoveryLabel(a.recoveryPriority).toLowerCase()}. ${a.blockReason ?? ""}`,
       suggestion: "Inspect, then clear the block once airworthiness is confirmed.",
       link: "/dashboard#aircraft",

@@ -108,11 +108,13 @@ Every account uses the password `1234`.
 
 ## Try it
 
+The header shows the **scenario clock**. It reads Wednesday 12:20 CDT when the database is created or the scenario is restarted, then runs in real time, as do the alert response times. **Restart the scenario before a demo.** Fuel margins stay at the 12:20 reading, and the A31 suggestion says when its decision time has passed.
+
 1. Sign in as `crew`, open the reserve-crew suggestion and escalate it. You can no longer accept it.
 2. Sign in as `admin` and accept the A31 suggestion. Then go to **Agents → Operations / Dispatch** and change **A31 fuel flexibility** (a reason is required). The suggestion now asks for re-review.
 3. In **Agents → Crew**, turn on **Simulate an agent outage**. Options that depend on crew duty are blocked.
 4. Open **Report** and download the PDF incident report.
-5. In the **Control center**, click **Restart scenario** to clear decisions and acknowledgments. Settings, users and the audit log are kept.
+5. In the **Control center**, click **Restart scenario** to reset the clock and clear decisions and acknowledgments. Settings, users and the audit log are kept.
 
 ## Pages
 
@@ -126,7 +128,7 @@ Every account uses the password `1234`.
 | `/settings` | Everyone | Theme and password |
 | `/admin` | Admin | Control center: every agent connected to the orchestrator |
 | `/admin/agents` | Admin | Per agent: power, thresholds, autonomy, channels, connections, restore defaults |
-| `/admin/flights` | Admin | Live flights |
+| `/admin/flights` | Admin | Flight board at the 12:20 ground stop |
 | `/admin/connections` | Admin | Every app and its status |
 | `/admin/alerts` | Admin | Response times, channels, recipients, backup contacts |
 | `/admin/users` | Admin | Users, departments, levels, permissions |

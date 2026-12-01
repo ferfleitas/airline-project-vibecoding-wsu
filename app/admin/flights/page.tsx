@@ -16,16 +16,18 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
   const all = flightBoard(new Set(model.aircraft.filter((a) => a.blocked).map((a) => a.aircraftId)));
   const status = ORDER.find((s) => s === query.status);
   const q = (query.q ?? "").trim().toLowerCase();
+  // "Maintenance block" also lists aircraft whose flight has already left: their next departure is blocked.
+  const inState = (f: (typeof all)[number], s: FlightStatus) => (s === "blocked" ? f.maintenanceBlocked : f.status === s);
   const rows = all
-    .filter((f) => !status || f.status === status)
+    .filter((f) => !status || inState(f, status))
     .filter((f) => !q || `${f.number} ${f.aircraftId} ${f.destination} ${f.crew}`.toLowerCase().includes(q));
-  const counts = Object.fromEntries(ORDER.map((s) => [s, all.filter((f) => f.status === s).length])) as Record<FlightStatus, number>;
+  const counts = Object.fromEntries(ORDER.map((s) => [s, all.filter((f) => inState(f, s)).length])) as Record<FlightStatus, number>;
   const href = (s?: FlightStatus) => `/admin/flights?${new URLSearchParams({ ...(s ? { status: s } : {}), ...(q ? { q } : {}) })}`;
 
   return (
     <>
       <Flash query={query} />
-      <Hero eyebrow="Operations" title="Flights right now" description={`State of every flight in today's schedule at ${model.scenario.clock}. Arrival times are estimates: the source data has departures only.`} />
+      <Hero eyebrow="Operations" title="Flight board" description={`Every flight in today's schedule as it stood at ${model.scenario.clock}, when the ground stop began. Arrival times are estimates: the source data has departures only.`} />
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by state">
         <Link href={href()} aria-current={!status ? "page" : undefined} className={!status ? "btn-primary h-8 px-3" : "btn-secondary h-8 px-3"}>
@@ -33,7 +35,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
         </Link>
         {ORDER.map((s) => (
           <Link key={s} href={href(s)} aria-current={status === s ? "page" : undefined} className={status === s ? "btn-primary h-8 px-3" : "btn-secondary h-8 px-3"}>
-            {FLIGHT_STATUS_LABEL[s]} {counts[s]}
+            {s === "blocked" ? "Maintenance block" : FLIGHT_STATUS_LABEL[s]} {counts[s]}
           </Link>
         ))}
       </div>
@@ -83,7 +85,10 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
                     <td>{f.crew}</td>
                     <td>{recoveryLabel(f.priority) || "—"}</td>
                     <td>
-                      <Tag tone={TONE[f.status]}>{FLIGHT_STATUS_LABEL[f.status]}</Tag>
+                      <div className="flex flex-wrap gap-1">
+                        <Tag tone={TONE[f.status]}>{FLIGHT_STATUS_LABEL[f.status]}</Tag>
+                        {f.maintenanceBlocked && f.status !== "blocked" ? <Tag tone="critical">Next departure blocked</Tag> : null}
+                      </div>
                       <div className="mt-1 max-w-xs text-caption text-muted">{f.note}</div>
                     </td>
                   </tr>

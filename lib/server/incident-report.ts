@@ -93,7 +93,7 @@ const idsIn = (text: string, letter: "A" | "C") => [...new Set(text.match(new Re
 export function buildIncidentReport(model: Model, user: repo.User, onlyIssueId?: string): IncidentReport {
   const blockedIds = new Set(model.aircraft.filter((a) => a.blocked).map((a) => a.aircraftId));
   const board = flightBoard(blockedIds);
-  const aircraftState = (a: Model["aircraft"][number]) => (a.blocked ? "Departure blocked" : a.cleared ? `Cleared by ${a.cleared.by}` : "Watch");
+  const aircraftState = (a: Model["aircraft"][number]) => (a.blocked ? "Next departure blocked" : a.cleared ? `Cleared by ${a.cleared.by}` : "Watch");
   const sevRank = { critical: 0, high: 1, medium: 2 } as const;
 
   const visibleIssues = model.issues

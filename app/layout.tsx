@@ -58,15 +58,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                   Southwest <span className="text-caption font-medium tracking-wider text-muted">OPS</span>
                 </span>
               </Link>
-              <span className="hidden items-center gap-1.5 rounded-pill bg-success-tint px-2.5 py-1 text-caption font-semibold text-success sm:inline-flex">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-success" /> SYSTEM LIVE
-              </span>
+              <span className="hidden items-center rounded-pill bg-caution-tint px-2.5 py-1 text-caption font-semibold text-caution-ink sm:inline-flex">SIMULATION</span>
               <form action="/suggestions" className="relative mx-auto hidden max-w-md flex-1 md:block" role="search">
                 <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
                 <input name="q" type="search" placeholder="Search suggestions, flights, aircraft, agents…" aria-label="Search" className="field h-9 rounded-pill border-transparent bg-surface-raised pl-9 text-caption" />
               </form>
               <div className="ml-auto flex items-center gap-3 md:ml-0">
-                <LiveClock />
+                {model ? <LiveClock startedAt={model.startedAt} /> : null}
                 <Link href="/alerts" aria-label={`Alerts, ${unread} unacknowledged`} className="relative grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-surface-raised hover:text-ink">
                   <Icon name="bell" className="h-5 w-5" />
                   {unread ? <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-critical ring-2 ring-canvas" /> : null}

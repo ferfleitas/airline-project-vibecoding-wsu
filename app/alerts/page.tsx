@@ -18,7 +18,9 @@ export default async function AlertsPage({ searchParams }: { searchParams: PageQ
       <header>
         <div className="eyebrow">Alerts</div>
         <h1 className="h1 mt-1">Alerts and problems</h1>
-        <p className="mt-2 max-w-2xl text-ui text-muted">Acknowledge an alert to show that someone is handling it. Nothing is sent outside this prototype.</p>
+        <p className="mt-2 max-w-2xl text-ui text-muted">
+          {user.level === "viewer" ? "Acknowledging marks an alert as read for you. A manager still has to answer it." : "Acknowledge an alert to show that someone is handling it."} Nothing is sent outside this prototype.
+        </p>
       </header>
 
       <NotificationList items={notificationsFor(model, user)} alerts={model.alerts} back="/alerts" />

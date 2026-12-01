@@ -120,5 +120,7 @@ export function orchestrate(draft: DecisionDraft, ctx: Context, states: AgentSta
     confidence,
     escalationReason,
     deadline: null,
+    deadlineMinutes: null,
+    lowConfidence: best !== null && confidence < ctx.params.confidenceThreshold,
   };
 }
