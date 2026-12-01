@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { closeDb, db } from "../lib/server/db";
 import { loadModel, notificationsFor } from "../lib/server/model";
 import { defaultMatrix, suggestionActions } from "../lib/server/permissions";
@@ -188,10 +188,52 @@ describe("users and sessions", () => {
     expect(userForToken(token!, Date.now() + 9 * 3_600_000)).toBeNull();
   });
 
+  it("does not recognize a stored session on another database", () => {
+    const { token } = login("crew", "1234");
+    closeDb();
+    expect(userForToken(token!)).toBeNull();
+  });
+
   it("keeps at least one administrator", () => {
     const admin = user("admin");
     const profile = { name: admin.name, title: admin.title, departmentId: "coo", level: "viewer", active: true };
     expect(updateUser(admin, admin.id, profile).ok).toBe(false);
+  });
+});
+
+describe("signed sessions (serverless hosting)", () => {
+  const secret = "test-secret-that-is-at-least-32-characters";
+  beforeEach(() => vi.stubEnv("SESSION_SECRET", secret));
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("recognizes the user on another instance with its own database", () => {
+    const { token } = login("crew", "1234");
+    closeDb();
+    expect(userForToken(token!)?.username).toBe("crew");
+  });
+
+  it("rejects a changed token or a different secret", () => {
+    const { token } = login("crew", "1234");
+    const [, signature] = token!.split(".");
+    const forged = Buffer.from(JSON.stringify({ userId: "u-admin", createdAt: Date.now() })).toString("base64url");
+    expect(userForToken(`${forged}.${signature}`)).toBeNull();
+    expect(userForToken(`${token}x`)).toBeNull();
+    expect(userForToken("not-a-token")).toBeNull();
+    vi.stubEnv("SESSION_SECRET", `${secret}-changed`);
+    expect(userForToken(token!)).toBeNull();
+  });
+
+  it("expires sessions and refuses disabled users", () => {
+    const { token } = login("crew", "1234");
+    expect(userForToken(token!, Date.now() + 9 * 3_600_000)).toBeNull();
+    const crew = user("crew");
+    updateUser(user("admin"), crew.id, { name: crew.name, title: crew.title, departmentId: "crew", level: "manager", active: false });
+    expect(userForToken(token!)).toBeNull();
+  });
+
+  it("refuses a short secret", () => {
+    vi.stubEnv("SESSION_SECRET", "short");
+    expect(() => login("crew", "1234")).toThrow(/at least 32/);
   });
 });
 
