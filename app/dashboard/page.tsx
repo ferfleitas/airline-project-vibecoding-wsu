@@ -11,7 +11,7 @@ import { AgentStatusBadge, Flash, type PageQuery } from "@/components/ui";
 import { DEPARTMENTS, departmentName, getAgent } from "@/lib/engine/catalog";
 import { requireUser } from "@/lib/server/auth";
 import { loadModel, notificationsFor } from "@/lib/server/model";
-import { canSee, isAdmin } from "@/lib/server/permissions";
+import { canSee, isAdmin, suggestionActions } from "@/lib/server/permissions";
 
 type Tone = "critical" | "caution" | "success";
 const TONE_TEXT: Record<Tone, string> = { critical: "text-critical-ink", caution: "text-caution-ink", success: "text-success" };
@@ -41,6 +41,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pa
   const issues = model.issues.filter((i) => canSee(user, i.visibleTo) && !i.resolved);
   const unread = notificationsFor(model, user).filter((n) => !n.read).length;
   const status = model.states[agent.id].status;
+  const actions = suggestionActions(user, model.permissions);
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
@@ -58,7 +59,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pa
         <h2 id="needs-you" className="h2">
           Needs your department
         </h2>
-        <p className="mt-1 text-ui text-muted">Suggestions your department can accept, reject or escalate.</p>
+        <p className="mt-1 text-ui text-muted">
+          {actions ? `Suggestions your department can ${actions}.` : "Suggestions waiting for your department. Your account can read them but not decide."}
+        </p>
         <div className="mt-4">
           <DecisionList decisions={mine} empty="Nothing is waiting for your department." />
         </div>
@@ -79,7 +82,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pa
             detail={model.states[agent.id].reasons[0] ?? "Working as expected"}
             tone={status === "online" ? "success" : status === "degraded" ? "caution" : "critical"}
           />
-          <Tile href="/alerts" icon="bell" label="Alerts" value={unread ? `${unread} to answer` : "All answered"} detail={unread ? "Acknowledge to show someone is handling it" : "You are up to date"} tone={unread ? "caution" : "success"} />
+          <Tile href="/alerts" icon="bell" label="Alerts" value={unread ? `${unread} to answer` : "All answered"} detail={!unread ? "You are up to date" : user.level === "viewer" ? "Marking them read does not answer them" : "Acknowledge to show someone is handling it"} tone={unread ? "caution" : "success"} />
           <Tile href="/alerts" icon="alert" label="Problems" value={issues.length ? `${issues.length} open` : "None open"} detail="Visible to your department" tone={issues.length ? "critical" : "success"} />
         </div>
       </section>

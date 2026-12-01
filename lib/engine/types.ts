@@ -92,6 +92,10 @@ export interface Decision extends Omit<DecisionDraft, "options" | "minAutonomy" 
   confidence: number;
   escalationReason: string | null;
   deadline: string | null;
+  /** Minutes after the scenario start at which the deadline falls. */
+  deadlineMinutes: number | null;
+  /** A recommendation exists but its confidence is under the threshold. */
+  lowConfidence: boolean;
 }
 
 export interface Issue {
@@ -112,7 +116,7 @@ export interface AircraftFlag {
   type: string;
   deadline: string;
   recoveryPriority: string;
-  /** Departure blocked until a human clears the aircraft. */
+  /** Next departure blocked until a human clears the aircraft. */
   blocked: boolean;
   blockReason: string | null;
 }

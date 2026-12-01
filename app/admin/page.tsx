@@ -73,7 +73,7 @@ export default async function AdminPage({ searchParams }: { searchParams: PageQu
         </h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <Tile href="/admin/flights" icon="plane" label="Flights" value={`${count("airborne") + count("decision")} in the air`} detail={`${count("held")} held by the ground stop · ${count("arrived")} already landed`} tone={count("decision") ? "caution" : undefined} />
-          <Tile href="/admin/flights#aircraft" icon="wrench" label="Aircraft" value={`${blocked} blocked`} detail="Cannot depart until maintenance clears them" tone={blocked ? "critical" : "success"} />
+          <Tile href="/admin/flights#aircraft" icon="wrench" label="Aircraft" value={`${blocked} blocked`} detail="Cannot depart again until maintenance clears them" tone={blocked ? "critical" : "success"} />
           <Tile
             href="/admin/agents"
             icon="agents"
@@ -113,7 +113,7 @@ export default async function AdminPage({ searchParams }: { searchParams: PageQu
             <button type="submit" className="btn-danger">
               Restart scenario
             </button>
-            <p className="mt-3 text-caption text-muted">Clears decisions, releases, aircraft clearances and acknowledgments. Settings, users and the audit log are kept.</p>
+            <p className="mt-3 text-caption text-muted">Sets the scenario clock back to Wednesday 12:20 and clears decisions, releases, aircraft clearances and acknowledgments. Settings, users and the audit log are kept.</p>
           </form>
         </details>
       </section>

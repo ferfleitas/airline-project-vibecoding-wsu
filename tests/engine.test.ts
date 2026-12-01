@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { AGENTS, DEPARTMENTS, getAgent } from "../lib/engine/catalog";
 import { buildScenario } from "../lib/engine/scenario";
+import { scenarioTime } from "../lib/engine/clock";
+import { flightBoard } from "../lib/engine/flights";
 import {
   allowedAutonomy,
   defaultAgentSettings,
@@ -91,6 +93,43 @@ describe("scenario", () => {
   it("holds an activity for approval when its action is tightened", () => {
     const s = build({ "agent:customer_service_agent": { autonomy: { rank_passengers_by_priority_order: "ai_recommends" } } });
     expect(s.activity.find((a) => a.id === "act-rank")!.held).toBe(true);
+  });
+});
+
+describe("consistency with the 12:20 decision clock", () => {
+  const blockedIds = (s: Scenario) => new Set(s.aircraft.filter((a) => a.blocked).map((a) => a.aircraftId));
+
+  it("counts only departures that have not left as held", () => {
+    const s = build();
+    const held = flightBoard(blockedIds(s)).filter((f) => f.status === "held").length;
+    expect(held).toBe(26);
+    expect(decision(s, "dec-ops-delays").title).toMatch(new RegExp(`^${held} MCI departures held`));
+  });
+
+  it("offers only flights still on the ground for consolidation", () => {
+    expect(decision(build(), "dec-consolidation").title).toBe("Consolidate 1 low-priority flight");
+  });
+
+  it("shows every blocked aircraft on the flight board, departed or not", () => {
+    const s = build();
+    const marked = flightBoard(blockedIds(s)).filter((f) => f.maintenanceBlocked);
+    expect(marked).toHaveLength(blockedIds(s).size);
+    expect(marked.every((f) => f.status === "arrived" || f.status === "airborne")).toBe(true);
+    expect(marked.every((f) => f.note.includes("next departure"))).toBe(true);
+  });
+
+  it("flags a recommendation under the confidence threshold", () => {
+    expect(decision(build(), A31).lowConfidence).toBe(true);
+    const unranked = build(off("orchestrator_agent"));
+    expect(unranked.decisions.every((d) => !d.lowConfidence)).toBe(true);
+  });
+
+  it("starts the scenario clock at Wednesday 12:20 CDT and runs it forward", () => {
+    const startedAt = "2026-01-05T09:00:00.000Z";
+    const at = (minutes: number) => scenarioTime(startedAt, Date.parse(startedAt) + minutes * 60_000).toISOString();
+    expect(at(0)).toBe("2026-10-07T17:20:00.000Z");
+    expect(at(23)).toBe("2026-10-07T17:43:00.000Z");
+    expect(at(-5)).toBe("2026-10-07T17:20:00.000Z");
   });
 });
 

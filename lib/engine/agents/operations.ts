@@ -1,6 +1,6 @@
-import schedule from "../../../data/seed/schedule.json";
 import { ALTERNATES, type AlternateField } from "../settings";
 import { FACTS, check, option, type Context, type Contribution } from "../context";
+import { heldDepartures } from "../flights";
 import type { Check, OptionDraft, Verdict } from "../types";
 import { customerA31 } from "./customer";
 import { crewA31 } from "./crew";
@@ -88,22 +88,6 @@ function a31Option(ctx: Context, choice: A31Choice): OptionDraft {
   };
 }
 
-function minutesOfDay(display: string, previous: number): number {
-  const match = display.match(/(\d+):(\d+)/);
-  if (!match) return previous;
-  let total = (Number(match[1]) % 12) * 60 + Number(match[2]);
-  while (total < previous) total += 12 * 60;
-  return total;
-}
-
-function departuresInWindow() {
-  let previous = 0;
-  return schedule.flights.filter((f) => {
-    previous = minutesOfDay(f.departDisplay, previous);
-    return previous >= FACTS.impactStart && previous <= FACTS.impactEnd;
-  });
-}
-
 export function buildOperations(ctx: Context): Contribution {
   const fuel = ctx.params.fuelFlexMinutes;
   const choices: A31Choice[] = [
@@ -113,7 +97,7 @@ export function buildOperations(ctx: Context): Contribution {
   ];
   const viable = ALTERNATES.filter((a) => fuel - ctx.params[`alt_${a.code}`] >= ctx.params.fuelRiskMarginMinutes);
   const strongOut = ALTERNATES.filter((a) => a.strongStation && ctx.params[`alt_${a.code}`] > fuel).map((a) => a.code);
-  const atRisk = departuresInWindow();
+  const atRisk = heldDepartures();
   const highPriority = atRisk.filter((f) => f.priority === "P1" || f.priority === "P2").length;
 
   return {
@@ -137,8 +121,8 @@ export function buildOperations(ctx: Context): Contribution {
       },
       {
         id: "dec-ops-delays",
-        title: `${atRisk.length} MCI departures inside the impact window`,
-        subject: "Departures 11:00–19:00",
+        title: `${atRisk.length} MCI departures held inside the impact window`,
+        subject: "Departures 12:20–19:00",
         agentId: "sw_operations_agent",
         action: "recommend_delay_or_cancel_flights",
         approver: "operations",
@@ -155,7 +139,7 @@ export function buildOperations(ctx: Context): Contribution {
             check("network_planning_agent", "unknown", "Next-day aircraft positioning not simulated for this set."),
           ]),
         ],
-        assumptions: ["Departure times come from the daily operating schedule."],
+        assumptions: ["Departure times come from the daily operating schedule. Flights scheduled before 12:20 are treated as departed."],
         visibleTo: ["coo", "operations", "network"],
       },
     ],

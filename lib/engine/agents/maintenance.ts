@@ -39,7 +39,7 @@ export function buildMaintenance(ctx: Context): Contribution {
       {
         id: "dec-mx-reposition",
         title: "Order of work for maintenance-critical aircraft",
-        subject: `${aircraft.length} aircraft · ${blocked.length} blocked for departure`,
+        subject: `${aircraft.length} aircraft · ${blocked.length} blocked from next departure`,
         agentId: "maintenance_agent",
         action: "recommend_repositioning_to_maintenance_base",
         approver: "maintenance",
@@ -64,7 +64,7 @@ export function buildMaintenance(ctx: Context): Contribution {
         id: "iss-mx-blocked",
         severity: "critical",
         priority: "P1",
-        title: `${blocked.length} aircraft blocked for departure`,
+        title: `${blocked.length} aircraft blocked from their next departure`,
         detail: list(blocked),
         agentId: "maintenance_agent",
         suggestion: "Maintenance inspects each aircraft and clears the block.",

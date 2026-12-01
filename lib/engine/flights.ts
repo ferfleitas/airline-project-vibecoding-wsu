@@ -35,6 +35,8 @@ export interface FlightRow {
   priority: string;
   status: FlightStatus;
   note: string;
+  /** The aircraft is blocked by maintenance, whether or not this flight has already left. */
+  maintenanceBlocked: boolean;
   /** True when the arrival time is an estimate. */
   estimated: boolean;
 }
@@ -48,6 +50,16 @@ function minutesOf(display: string): number {
 export function clock(total: number): string {
   const h = Math.floor(total / 60) % 24;
   return `${String(h).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+/** Departures still on the ground at the decision clock. A31 is left out: it has its own airborne suggestion. */
+export function pendingDepartures() {
+  return schedule.flights.filter((f) => f.aircraftId !== "A31" && minutesOf(f.departDisplay) >= FACTS.decisionClockMinutes);
+}
+
+/** Pending departures scheduled inside the impact window: the ones the ground stop holds. */
+export function heldDepartures() {
+  return pendingDepartures().filter((f) => minutesOf(f.departDisplay) <= FACTS.impactEnd);
 }
 
 /** Every flight in the day's schedule, with its state at the decision clock (Wednesday 12:20 CDT). */
@@ -65,6 +77,7 @@ export function flightBoard(blockedAircraft: ReadonlySet<string>): FlightRow[] {
     } else if (depart < now) {
       status = arrive > now ? "airborne" : "arrived";
       note = status === "airborne" ? `Landing about ${clock(arrive)} (estimate).` : `Landed about ${clock(arrive)} (estimate).`;
+      if (blockedAircraft.has(f.aircraftId)) note += " Maintenance blocks this aircraft's next departure.";
     } else if (blockedAircraft.has(f.aircraftId)) {
       status = "blocked";
       note = "Aircraft cannot depart until maintenance clears it.";
@@ -87,6 +100,7 @@ export function flightBoard(blockedAircraft: ReadonlySet<string>): FlightRow[] {
       priority: f.priority ?? "",
       status,
       note,
+      maintenanceBlocked: blockedAircraft.has(f.aircraftId),
       estimated: true,
     };
   }).sort((a, b) => minutesOf(a.departLabel) - minutesOf(b.departLabel));

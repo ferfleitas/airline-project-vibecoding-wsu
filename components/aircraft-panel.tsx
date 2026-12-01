@@ -16,7 +16,7 @@ export function AircraftPanel({ model, user, back }: { model: Model; user: Actor
               <div className="text-caption text-body">
                 <span className="text-ui font-semibold text-ink">{a.aircraftId}</span> · {a.type} · deadline {a.deadline} · {recoveryLabel(a.recoveryPriority).toLowerCase()}
               </div>
-              {a.blocked ? <Tag tone="critical">Departure blocked</Tag> : a.cleared ? <Tag tone="success">Cleared by {a.cleared.by}</Tag> : null}
+              {a.blocked ? <Tag tone="critical">Next departure blocked</Tag> : a.cleared ? <Tag tone="success">Cleared by {a.cleared.by}</Tag> : null}
             </div>
             {a.cleared ? (
               <p className="mt-1 text-caption text-muted">

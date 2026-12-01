@@ -1,12 +1,15 @@
 import schedule from "../../../data/seed/schedule.json";
 import tiers from "../../../data/seed/tiers.json";
 import { check, option, type Context, type Contribution } from "../context";
+import { pendingDepartures } from "../flights";
 
 export function buildNetwork(ctx: Context): Contribution {
   const includeP3 = ctx.params.consolidateP3 === 1;
-  const p4 = schedule.flights.filter((f) => f.priority === "P4").length;
-  const p3 = schedule.flights.filter((f) => f.priority === "P3").length;
-  const label = includeP3 ? `${p4} low-priority and ${p3} normal-priority flights` : `${p4} low-priority flights`;
+  const pending = pendingDepartures();
+  const p4 = pending.filter((f) => f.priority === "P4").length;
+  const p3 = pending.filter((f) => f.priority === "P3").length;
+  const flights = (n: number) => (n === 1 ? "flight" : "flights");
+  const label = includeP3 ? `${p4} low-priority and ${p3} normal-priority ${flights(p3)}` : `${p4} low-priority ${flights(p4)}`;
   const tier1 = tiers.tier1.map((t) => t.station);
   const tier1Flights = schedule.flights.filter((f) => tier1.includes(f.destinationCode)).length;
 
@@ -36,7 +39,7 @@ export function buildNetwork(ctx: Context): Contribution {
             check("weather_atc_feed", "risk", "Reopening is unknown and weather may worsen."),
           ]),
         ],
-        assumptions: ["Priority comes from the daily operating schedule."],
+        assumptions: ["Priority comes from the daily operating schedule. Only flights that have not left by 12:20 are candidates."],
         visibleTo: ["coo", "network", "operations", "customer"],
       },
       {

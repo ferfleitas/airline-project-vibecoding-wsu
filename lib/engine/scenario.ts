@@ -66,7 +66,8 @@ export function buildScenario(settings: EngineSettings = resolveSettings()): Sce
     if (d.id !== "dec-a31-airborne") continue;
     const best = d.options.find((o) => o.id === d.recommendedOptionId);
     if (best?.flightMinutes != null) {
-      d.deadline = `Decide before about ${clockAfter(ctx.params.fuelFlexMinutes - best.flightMinutes)}: after that the fuel only covers the flight with no reserve.`;
+      d.deadlineMinutes = ctx.params.fuelFlexMinutes - best.flightMinutes;
+      d.deadline = `Decide before about ${clockAfter(d.deadlineMinutes)}: after that the fuel only covers the flight with no reserve.`;
     }
   }
 
