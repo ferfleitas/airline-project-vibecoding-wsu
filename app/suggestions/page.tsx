@@ -30,9 +30,9 @@ export default async function SuggestionsPage({ searchParams }: { searchParams: 
   return (
     <>
       <Flash query={query} />
-      <Hero eyebrow="Decisions" title="Approvals" description={`Agents prepare the options. ${actions ? `Open a suggestion to ${actions} it.` : "Your account can read suggestions but not decide them."}`} />
+      <Hero eyebrow="Work queue" title="Decisions" description={`Agents prepare the options. ${actions ? `Open a suggestion to ${actions} it.` : "Your account can read suggestions but not decide them."}`} />
       <Panel
-        title={`${rows.length} suggestion${rows.length === 1 ? "" : "s"}${q ? ` for “${q}”` : ""}`}
+        title={`${rows.length} decision${rows.length === 1 ? "" : "s"}${q ? ` for “${q}”` : ""}`}
         action={
           <div className="flex flex-wrap items-center gap-2">
             {VIEWS.map((v) => (
@@ -40,16 +40,16 @@ export default async function SuggestionsPage({ searchParams }: { searchParams: 
                 key={v.id}
                 href={`/suggestions?view=${v.id}${department ? `&department=${department}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
                 aria-current={view === v.id ? "page" : undefined}
-                className={view === v.id ? "btn-primary h-8 px-3" : "btn-secondary h-8 px-3"}
+                className={`btn ${view === v.id ? "bg-primary-tint font-semibold text-primary" : "text-muted hover:bg-surface-raised"}`}
               >
                 {v.label}
               </Link>
             ))}
-            {isAdmin(user) ? (
-              <form className="flex items-center gap-2">
-                <input type="hidden" name="view" value={view} />
-                <input type="hidden" name="q" value={q} />
-                <select name="department" defaultValue={department} aria-label="Deciding department" className="field h-8 w-auto py-0">
+            <form className="flex flex-wrap items-center gap-2" role="search">
+              <input type="hidden" name="view" value={view} />
+              <input name="q" type="search" defaultValue={q} placeholder="Search decisions" aria-label="Search decisions" className="field h-9 w-48 py-0" />
+              {isAdmin(user) ? (
+                <select name="department" defaultValue={department} aria-label="Deciding department" className="field h-9 w-auto py-0">
                   <option value="">All departments</option>
                   {DEPARTMENTS.map((d) => (
                     <option key={d.id} value={d.id}>
@@ -57,11 +57,11 @@ export default async function SuggestionsPage({ searchParams }: { searchParams: 
                     </option>
                   ))}
                 </select>
-                <button type="submit" className="btn-secondary h-8 px-3">
-                  Filter
-                </button>
-              </form>
-            ) : null}
+              ) : null}
+              <button type="submit" className="btn-secondary">
+                Apply
+              </button>
+            </form>
           </div>
         }
       >

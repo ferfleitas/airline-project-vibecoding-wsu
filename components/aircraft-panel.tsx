@@ -27,7 +27,7 @@ export function AircraftPanel({ model, user, back }: { model: Model; user: Actor
               <form action={clearAircraft} className="mt-2 flex flex-wrap items-center gap-2">
                 <input type="hidden" name="aircraftId" value={a.aircraftId} />
                 <input type="hidden" name="back" value={back} />
-                <input name="reason" required aria-label={`Inspection for ${a.aircraftId}`} placeholder="Inspection done and result" className="field h-9 flex-1 rounded-pill py-0 md:max-w-md" />
+                <input name="reason" required aria-label={`Inspection for ${a.aircraftId}`} placeholder="Inspection done and result" className="field h-9 flex-1 py-0 md:max-w-md" />
                 <button type="submit" className="btn-secondary">
                   Clear after inspection
                 </button>

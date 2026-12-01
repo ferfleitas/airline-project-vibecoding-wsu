@@ -27,7 +27,7 @@ type Doc = InstanceType<typeof PDFDocument>;
 class Pdf {
   doc: Doc;
   constructor() {
-    this.doc = new PDFDocument({ size: "A4", margin: M, bufferPages: true, info: { Title: "Incident report", Author: "Southwest Ops Console" } });
+    this.doc = new PDFDocument({ size: "A4", margin: M, bufferPages: true, info: { Title: "Incident report", Author: "Ops Console" } });
   }
 
   /** Start a new page unless at least `h` points are still free. */
@@ -224,7 +224,7 @@ export function renderPdf(r: IncidentReport): Promise<Buffer> {
 
   // Cover and summary
   doc.rect(0, 0, 595.28, 150).fill("#111B40");
-  doc.font("Helvetica").fontSize(9).fillColor("#BCC7FF").text("SOUTHWEST OPS CONSOLE  |  INCIDENT REPORT", M, 48, { width: W });
+  doc.font("Helvetica").fontSize(9).fillColor("#BCC7FF").text("OPS CONSOLE  |  INCIDENT REPORT", M, 48, { width: W });
   doc.font("Helvetica-Bold").fontSize(24).fillColor("#FFFFFF").text(clean(r.title), M, 68, { width: W });
   doc.font("Helvetica").fontSize(10).fillColor("#D5DAEE").text(clean(`${r.scope}  |  ${r.clock}  |  Generated ${r.generatedAt.replace("T", " ").slice(0, 16)} UTC  |  For ${r.preparedFor}`), M, 118, { width: W });
   doc.y = 175;

@@ -190,7 +190,7 @@ export default async function AgentPage({ params, searchParams }: { params: Prom
                 <form action={testApp} className="mt-3">
                   <input type="hidden" name="appId" value={app.id} />
                   <input type="hidden" name="back" value={back} />
-                  <button type="submit" className="btn-secondary h-8 px-3">
+                  <button type="submit" className="btn-secondary">
                     Test connection
                   </button>
                 </form>

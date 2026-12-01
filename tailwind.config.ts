@@ -47,8 +47,8 @@ const config: Config = {
         caption: ["12px", { lineHeight: "1.33", letterSpacing: "-0.08px" }],
       },
       borderRadius: {
-        control: "11px",
-        card: "18px",
+        control: "8px",
+        card: "12px",
         banner: "28px",
         pill: "9999px",
       },

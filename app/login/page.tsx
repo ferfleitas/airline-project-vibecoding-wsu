@@ -10,7 +10,7 @@ export default async function LoginPage({ searchParams }: { searchParams: PageQu
       <div className="card p-8">
         <div className="mb-8 flex items-center gap-3">
           <Logo className="h-10 w-10" />
-          <span className="font-display text-title font-semibold text-ink">Southwest Ops Console</span>
+          <span className="font-display text-title font-semibold text-ink">Ops Console</span>
         </div>
         <div className="eyebrow">MCI ground stop</div>
         <h1 className="h1 mt-2">Sign in</h1>

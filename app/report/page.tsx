@@ -16,15 +16,15 @@ export default async function ReportPage({ searchParams }: { searchParams: PageQ
       <Hero eyebrow={`Report · ${report.scope}`} title={report.title} description={report.summary}>
         {has(user, model.permissions, "report.download") ? (
           <>
-            <a href="/api/report/pdf" className="btn bg-canvas text-ink hover:bg-surface-raised">
+            <a href="/api/report/pdf" className="btn-primary">
               Download PDF
             </a>
-            <a href="/api/report" className="btn border border-on-command/40 text-on-command hover:bg-white/10">
+            <a href="/api/report" className="btn-secondary">
               Markdown
             </a>
           </>
         ) : null}
-        <span className="text-caption text-on-command/70">Generated {when(report.generatedAt)} UTC</span>
+        <span className="text-caption text-muted">Generated {when(report.generatedAt)} UTC</span>
       </Hero>
 
       <div className="grid gap-4 sm:grid-cols-3">
@@ -54,7 +54,7 @@ export default async function ReportPage({ searchParams }: { searchParams: PageQ
         </div>
       </Panel>
 
-      <Panel title="Problems" action={<a href="/api/report/pdf" className="btn-secondary h-8 px-3">Full PDF report</a>}>
+      <Panel title="Problems" action={<a href="/api/report/pdf" className="btn-secondary">Full PDF report</a>}>
         <div className="relative overflow-x-auto">
           <table className="data-table min-w-[640px]">
             <thead>

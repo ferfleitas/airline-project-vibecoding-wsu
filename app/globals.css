@@ -94,8 +94,11 @@
   body {
     @apply bg-surface font-sans text-ui text-body;
   }
+  body {
+    font-variant-numeric: tabular-nums;
+  }
   :focus-visible {
-    @apply outline-none ring-2 ring-primary/40;
+    @apply outline outline-2 outline-offset-2 outline-primary;
   }
 }
 
@@ -119,15 +122,15 @@
 
   /* Surfaces: hairline only, no shadow. Elevation comes from surface colour. */
   .card {
-    @apply rounded-card border border-hairline bg-canvas p-6;
+    @apply rounded-card border border-hairline bg-canvas p-5;
   }
   .panel-tint {
     @apply rounded-control bg-surface p-4;
   }
 
-  /* Buttons: one pill grammar. Primary (Southwest blue) is the only action colour; pressed = scale(0.95). */
+  /* Buttons: primary blue is the only action colour. Use it once per view, for the step that matters. */
   .btn {
-    @apply inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-pill px-5 text-ui font-normal transition duration-150 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-control px-4 py-1.5 text-ui font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-primary,
   .btn-action {
@@ -138,6 +141,9 @@
   }
   .btn-danger {
     @apply btn bg-critical text-white hover:brightness-90;
+  }
+  .btn-quiet-danger {
+    @apply btn border border-critical/60 bg-transparent text-critical-ink hover:bg-critical-tint;
   }
   .btn-ghost {
     @apply btn px-3 text-primary hover:bg-primary-tint;

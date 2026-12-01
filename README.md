@@ -111,8 +111,8 @@ Every account uses the password `1234`.
 The header shows the **scenario clock**. It reads Wednesday 12:20 CDT when the database is created or the scenario is restarted, then runs in real time, as do the alert response times. **Restart the scenario before a demo.** Fuel margins stay at the 12:20 reading, and the A31 suggestion says when its decision time has passed.
 
 1. Sign in as `crew`, open the reserve-crew suggestion and escalate it. You can no longer accept it.
-2. Sign in as `admin` and accept the A31 suggestion. Then go to **Agents → Operations / Dispatch** and change **A31 fuel flexibility** (a reason is required). The suggestion now asks for re-review.
-3. In **Agents → Crew**, turn on **Simulate an agent outage**. Options that depend on crew duty are blocked.
+2. Sign in as `admin` and accept the A31 suggestion. Then go to **Departments → Operations** and change **A31 fuel flexibility** (a reason is required). The suggestion now asks for re-review.
+3. In **Departments → Crew Scheduling**, turn on **Simulate an agent outage**. Options that depend on crew duty are blocked.
 4. Open **Report** and download the PDF incident report.
 5. In the **Control center**, click **Restart scenario** to reset the clock and clear decisions and acknowledgments. Settings, users and the audit log are kept.
 
@@ -120,9 +120,9 @@ The header shows the **scenario clock**. It reads Wednesday 12:20 CDT when the d
 
 | Page | Who | What |
 |---|---|---|
-| `/dashboard` | Departments | Agent status, connected apps, suggestions waiting, problems |
-| `/suggestions` | Everyone | Inbox; open a suggestion to accept an option, reject it or escalate it |
-| `/status` | Departments | What the agent may do, its apps and recent activity |
+| `/dashboard` | Departments | The department's question, its figures, decisions waiting, alerts, agent status |
+| `/suggestions` | Everyone | Decisions; open one to compare options, then accept, reject or escalate it |
+| `/status` | Departments | My agent: what it may do, its apps and recent activity |
 | `/alerts` | Everyone | Alerts by priority (P0–P3), acknowledgment, overdue items |
 | `/report` | Everyone | Department report as PDF or Markdown |
 | `/settings` | Everyone | Theme and password |

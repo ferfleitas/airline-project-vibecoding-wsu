@@ -46,7 +46,7 @@ export function AppsTable({ apps, model, user, back, showAgent }: { apps: AppInf
                       <form action={testApp}>
                         <input type="hidden" name="appId" value={app.id} />
                         <input type="hidden" name="back" value={back} />
-                        <button type="submit" className="btn-secondary h-8 px-3">
+                        <button type="submit" className="btn-secondary">
                           Test
                         </button>
                       </form>
