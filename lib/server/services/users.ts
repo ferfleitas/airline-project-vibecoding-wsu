@@ -4,7 +4,6 @@ import { db, transaction } from "../db";
 import { hashPassword, verifyPassword } from "../password";
 import { isAdmin, type Actor, type Level } from "../permissions";
 import * as repo from "../repo";
-import { createSignedToken, readSignedToken, sessionSecret } from "../session-token";
 import { fail, log, ok, type Result } from "./result";
 
 export const SESSION_HOURS = 8;
@@ -33,16 +32,14 @@ export function login(username: string, password: string, now = Date.now()): Res
   }
   repo.clearFailures(name);
   repo.deleteSessionsBefore(now - SESSION_HOURS * 3_600_000);
-  const secret = sessionSecret();
-  const token = secret ? createSignedToken(found.user.id, now, secret) : randomBytes(32).toString("hex");
-  if (!secret) repo.insertSession(tokenHash(token), found.user.id, now);
+  const token = randomBytes(32).toString("hex");
+  repo.insertSession(tokenHash(token), found.user.id, now);
   log(found.user, "access", "Signed in", found.user.username);
   return { ...ok("Signed in."), token };
 }
 
 export function userForToken(token: string, now = Date.now()): repo.User | null {
-  const secret = sessionSecret();
-  const session = secret ? readSignedToken(token, secret) : repo.findSession(tokenHash(token));
+  const session = repo.findSession(tokenHash(token));
   if (!session || now - session.createdAt > SESSION_HOURS * 3_600_000) return null;
   const user = repo.findUser(session.userId);
   return user?.active ? user : null;

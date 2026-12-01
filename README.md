@@ -47,21 +47,6 @@ Users, settings, decisions and the audit log are stored in `data/runtime/backoff
 - **To reset everything**, stop the app and delete `data/runtime/backoffice.sqlite` and its `-wal` and `-shm` files. Do this too if an old database rejects the demo password.
 - A password changed inside the app needs at least 8 characters. Five failed sign-ins lock a username for 15 minutes, and a session lasts 8 hours.
 
-### Hosting a demo on Vercel
-
-Set both environment variables in the Vercel project, then redeploy.
-
-| Variable | Value |
-|---|---|
-| `BACKOFFICE_DB` | `/tmp/backoffice.sqlite` |
-| `SESSION_SECRET` | A random text of at least 32 characters, for example from `openssl rand -hex 32` |
-
-Without `SESSION_SECRET`, signing in returns to the sign-in page. Vercel runs several instances, each with its own temporary database, so:
-
-- Decisions, settings, users, the audit log and the scenario clock can differ from one page to the next, and can be lost at any time. Run the app locally for a walkthrough that changes data.
-- Signing out removes the cookie, but a copy of it stays valid for up to 8 hours. Changing a password does not end that session.
-- Anyone with the address can sign in with the demo password.
-
 ### The scenario clock
 
 The clock in the top bar reads **Wednesday 12:20 CDT** when the database is created or the scenario is restarted, then runs in real time, as do the alert response times. Fuel figures stay at the 12:20 reading. Once the A31 decision time passes (12:43 with the default settings), the app says so and asks for the actual fuel to be checked.
